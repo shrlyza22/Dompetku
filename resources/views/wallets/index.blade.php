@@ -17,9 +17,17 @@
                             @csrf
                             <div>
                                 <label for="name" class="block text-sm font-semibold text-stone-700 dark:text-stone-300">{{ __('Nama Dompet') }}</label>
-                                <input type="text" name="name" id="name" required placeholder="{{ __('misal: Tunai / BCA / GoPay') }}"
+                                <input type="text" name="name" id="name" required value="{{ old('name') }}" placeholder="{{ __('misal: Tunai / BCA / GoPay') }}"
                                        class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
                                 @error('name') <p class="mt-1 text-sm text-blush-500 font-semibold">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label for="opening_balance" class="block text-sm font-semibold text-stone-700 dark:text-stone-300">{{ __('Saldo Awal (Rp)') }}</label>
+                                <input type="number" name="opening_balance" id="opening_balance" min="0" step="any" inputmode="decimal" value="{{ old('opening_balance') }}" placeholder="0" aria-describedby="opening_balance_hint"
+                                       class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
+                                <p id="opening_balance_hint" class="mt-1 text-xs text-stone-500 dark:text-stone-400">{{ __('Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.') }}</p>
+                                @error('opening_balance') <p class="mt-1 text-sm text-blush-500 font-semibold">{{ $message }}</p> @enderror
                             </div>
 
                             <button type="submit"
@@ -89,10 +97,8 @@
                                     </thead>
                                     <tbody class="divide-y divide-clay-100 dark:divide-stone-800/60">
                                         @foreach ($wallets as $wallet)
-                                            @php
-                                                $balance = ($wallet->total_income ?? 0) + ($wallet->total_transfer_in ?? 0) - ($wallet->total_expense ?? 0) - ($wallet->total_transfer_out ?? 0);
-                                            @endphp
-                                            @php $isFailedEdit = $errors->has('wallet_name') && old('editing_id') == $wallet->id; @endphp
+                                            @php $balance = $wallet->balance(); @endphp
+                                            @php $isFailedEdit = $errors->hasAny(['wallet_name', 'wallet_opening_balance']) && old('editing_id') == $wallet->id; @endphp
                                             <tr x-data="{ editing: {{ $isFailedEdit ? 'true' : 'false' }} }" class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors">
                                                 <td class="px-2 sm:px-4 py-3.5 font-semibold text-stone-900 dark:text-white">
                                                     <span x-show="! editing">{{ $wallet->name }}</span>
@@ -103,8 +109,14 @@
                                                         <input type="text" name="wallet_name" x-ref="name" required maxlength="255" aria-label="{{ __('Nama Dompet') }}"
                                                                value="{{ $isFailedEdit ? old('wallet_name') : $wallet->name }}" @keydown.escape="editing = false"
                                                                class="block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
+                                                        <label class="block text-xs font-semibold text-stone-600 dark:text-stone-400">
+                                                            {{ __('Saldo Awal (Rp)') }}
+                                                            <input type="number" name="wallet_opening_balance" min="0" step="any" inputmode="decimal"
+                                                                   value="{{ $isFailedEdit ? old('wallet_opening_balance') : str_replace('.00', '', $wallet->opening_balance) }}" @keydown.escape="editing = false"
+                                                                   class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
+                                                        </label>
                                                         @if ($isFailedEdit)
-                                                            <p class="text-sm text-blush-500 font-semibold">{{ $errors->first('wallet_name') }}</p>
+                                                            <p class="text-sm text-blush-500 font-semibold">{{ $errors->first('wallet_name') ?: $errors->first('wallet_opening_balance') }}</p>
                                                         @endif
                                                         <div class="flex gap-2">
                                                             <button type="submit" class="rounded-full bg-clay-600 hover:bg-clay-700 px-3.5 py-1.5 text-xs font-bold text-white transition-colors">{{ __('Simpan') }}</button>
@@ -124,7 +136,7 @@
                                                         </svg>
                                                     </button>
                                                     <form action="{{ route('wallets.destroy', $wallet) }}" method="POST"
-                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.')));"
+                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.') . ($wallet->opening_balance > 0 ? ' ' . __('Saldo awalnya ikut terhapus dari total saldo.') : '')));"
                                                           class="inline">
                                                         @csrf
                                                         @method('DELETE')

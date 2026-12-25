@@ -251,7 +251,6 @@
     "Demo langsung terbuka dengan data contoh, tanpa daftar.": "The demo opens right away with sample data, no sign-up needed.",
     "Ini akun demo": "This is a demo account",
     "Di akun sungguhan, halaman ini berisi foto profil, notifikasi Telegram, kata sandi, dan hapus akun.": "In a real account, this page has your profile photo, Telegram notifications, password, and account deletion.",
-    "Nama dompet berhasil diubah!": "Wallet renamed!",
     "Bulan": "Month",
     "Tahun": "Year",
     "Menu": "Menu",
@@ -324,5 +323,13 @@
     "untuk memutus Telegram dari akunmu": "to disconnect Telegram from your account",
     "Balas saja di sini, misalnya: kopi 20rb": "Just reply here, for example: coffee 20k",
     "Catat transaksi lewat chat, dan terima laporan serta peringatan langsung di Telegram.": "Record transactions by chat, and get reports and alerts in Telegram.",
-    "Kelupaan mencatat? Kirim ke bot, misalnya:": "Forgot to write something down? Send it to the bot, for example:"
+    "Kelupaan mencatat? Kirim ke bot, misalnya:": "Forgot to write something down? Send it to the bot, for example:",
+    "Dompet berhasil diubah!": "Wallet updated!",
+    "Saldo Awal (Rp)": "Opening Balance (Rp)",
+    "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.": "Money already in this wallet. It is not counted as income.",
+    "Saldo awalnya ikut terhapus dari total saldo.": "Its opening balance will also be removed from your total balance.",
+    "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?": "Not enough balance in :wallet. It will go to minus :amount. Save anyway?",
+    "Saldo :wallet sekarang minus :amount.": ":wallet balance is now minus :amount.",
+    "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.": "If the money is really there, set the opening balance on the Wallets page.",
+    "Tetap Simpan": "Save Anyway"
 }

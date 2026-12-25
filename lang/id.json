@@ -251,7 +251,6 @@
     "Demo langsung terbuka dengan data contoh, tanpa daftar.": "Demo langsung terbuka dengan data contoh, tanpa daftar.",
     "Ini akun demo": "Ini akun demo",
     "Di akun sungguhan, halaman ini berisi foto profil, notifikasi Telegram, kata sandi, dan hapus akun.": "Di akun sungguhan, halaman ini berisi foto profil, notifikasi Telegram, kata sandi, dan hapus akun.",
-    "Nama dompet berhasil diubah!": "Nama dompet berhasil diubah!",
     "Bulan": "Bulan",
     "Tahun": "Tahun",
     "Menu": "Menu",
@@ -324,5 +323,13 @@
     "untuk memutus Telegram dari akunmu": "untuk memutus Telegram dari akunmu",
     "Balas saja di sini, misalnya: kopi 20rb": "Balas saja di sini, misalnya: kopi 20rb",
     "Catat transaksi lewat chat, dan terima laporan serta peringatan langsung di Telegram.": "Catat transaksi lewat chat, dan terima laporan serta peringatan langsung di Telegram.",
-    "Kelupaan mencatat? Kirim ke bot, misalnya:": "Kelupaan mencatat? Kirim ke bot, misalnya:"
+    "Kelupaan mencatat? Kirim ke bot, misalnya:": "Kelupaan mencatat? Kirim ke bot, misalnya:",
+    "Dompet berhasil diubah!": "Dompet berhasil diubah!",
+    "Saldo Awal (Rp)": "Saldo Awal (Rp)",
+    "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.": "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.",
+    "Saldo awalnya ikut terhapus dari total saldo.": "Saldo awalnya ikut terhapus dari total saldo.",
+    "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?": "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?",
+    "Saldo :wallet sekarang minus :amount.": "Saldo :wallet sekarang minus :amount.",
+    "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.": "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.",
+    "Tetap Simpan": "Tetap Simpan"
 }

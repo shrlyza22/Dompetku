@@ -28,10 +28,10 @@ class DashboardController extends Controller
         $totalExpense = $report->expense;
         $expenseByCategory = $report->expenseByCategory;
 
-        // Saldo bersih (seluruh waktu) untuk mencerminkan total uang riil yang dimiliki
+        // Saldo bersih (seluruh waktu), termasuk saldo awal dompet, untuk mencerminkan total uang riil yang dimiliki
         $allTimeIncome = $user->transactions()->where('type', 'income')->sum('amount');
         $allTimeExpense = $user->transactions()->where('type', 'expense')->sum('amount');
-        $netBalance = $allTimeIncome - $allTimeExpense;
+        $netBalance = $user->wallets()->sum('opening_balance') + $allTimeIncome - $allTimeExpense;
 
         // Total pengeluaran dari hari ke hari. Hari yang belum lewat dibiarkan kosong.
         $isCurrentMonth = $startOfMonth->isSameMonth(now());

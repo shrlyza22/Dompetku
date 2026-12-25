@@ -4,6 +4,7 @@ namespace App\Services\Telegram;
 
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\NegativeBalance;
 use App\Services\PeriodReport;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,12 @@ class ChatRecorder
                 $trx->category?->name,
                 $trx->wallet->name ?? __('Tanpa Dompet'),
             ])));
+        }
+
+        // Di chat tidak ada tombol konfirmasi, jadi diberi tahu setelah tercatat dan bisa dibatalkan
+        $spentFrom = $transactions->where('type', 'expense')->pluck('wallet_id')->filter()->unique()->all();
+        foreach (NegativeBalance::notes($user, $spentFrom) as $note) {
+            $lines[] = '⚠️ '.e($note);
         }
 
         $lines[] = '';

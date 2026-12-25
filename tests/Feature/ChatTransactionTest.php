@@ -153,3 +153,10 @@ test('obrolan biasa dan akun yang belum terhubung tidak mencatat apa pun', funct
     expect(($this->chat)('kopi 20rb'))->toContain('Hubungkan akunmu dulu')
         ->and($this->user->transactions()->count())->toBe(0);
 });
+
+test('chat memberi tahu kalau saldo dompet jadi minus', function () {
+    $this->bca->update(['opening_balance' => 50000]);
+
+    expect(($this->chat)('kopi 20rb bca'))->not->toContain('minus');
+    expect(($this->chat)('kopi 40rb bca'))->toContain('Tercatat', 'Saldo BCA sekarang minus Rp 10.000.', '/batal');
+});

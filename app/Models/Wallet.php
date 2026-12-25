@@ -12,6 +12,11 @@ class Wallet extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'opening_balance',
+    ];
+
+    protected $casts = [
+        'opening_balance' => 'decimal:2',
     ];
 
     // Dompet dimiliki oleh seorang User
@@ -30,5 +35,22 @@ class Wallet extends Model
     public function transferInTransactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'target_wallet_id');
+    }
+
+    // Memuat total yang dibutuhkan balance()
+    public function scopeWithTotals($query)
+    {
+        return $query
+            ->withSum(['transactions as total_income' => fn ($q) => $q->where('type', 'income')], 'amount')
+            ->withSum(['transactions as total_expense' => fn ($q) => $q->where('type', 'expense')], 'amount')
+            ->withSum(['transactions as total_transfer_out' => fn ($q) => $q->where('type', 'transfer')], 'amount')
+            ->withSum(['transferInTransactions as total_transfer_in' => fn ($q) => $q->where('type', 'transfer')], 'amount');
+    }
+
+    // Saldo awal ditambah semua transaksi. Dompetnya harus diambil dengan withTotals().
+    public function balance(): float
+    {
+        return round($this->opening_balance + $this->total_income + $this->total_transfer_in
+            - $this->total_expense - $this->total_transfer_out, 2);
     }
 }
