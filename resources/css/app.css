@@ -2,8 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Gradien halaman setengah transparan, jadi perlu warna dasar yang pasti */
 @layer base {
-    html { background-color: #fff; }
-    html.dark { background-color: #0c0a09; }
+    html { background-color: theme('colors.sand.50'); }
+    html.dark { background-color: theme('colors.stone.950'); }
+    body { @apply font-sans; }
+}
+
+@layer components {
+    .panel {
+        @apply rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900;
+    }
+
+    /* Satu-satunya tombol berwarna di tiap halaman */
+    .btn-main {
+        @apply inline-flex items-center justify-center rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-clay-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-400 focus-visible:ring-offset-2 disabled:opacity-60 dark:focus-visible:ring-offset-stone-900;
+    }
+
+    .btn-quiet {
+        @apply inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-400 disabled:opacity-60 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800;
+    }
+
+    /* Bayangan hanya untuk yang melayang di atas halaman */
+    .popup {
+        @apply rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-stone-700 dark:bg-stone-900;
+    }
+}
+
+[x-cloak] { display: none !important; }
+
+/* Gerak kecil pada maskot */
+.maskot-lambai, .maskot-kedip, .maskot-terbang { transform-box: fill-box; }
+.maskot-lambai { transform-origin: 0% 100%; animation: lambai 5s ease-in-out infinite; }
+.maskot-kedip { transform-origin: center; animation: kedip 4.5s infinite; }
+.maskot-terbang { animation: terbang 3s ease-in-out infinite; }
+
+@keyframes lambai { 0%, 60%, 100% { transform: rotate(0); } 68%, 84% { transform: rotate(14deg); } 76%, 92% { transform: rotate(-8deg); } }
+@keyframes kedip { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes terbang { 50% { transform: translate(5px, -6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .maskot-lambai, .maskot-kedip, .maskot-terbang { animation: none; }
 }

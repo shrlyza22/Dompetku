@@ -28,7 +28,7 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-stone-900 border-clay-200 dark:border-stone-700 text-clay-500 shadow-sm focus:ring-clay-500 dark:focus:ring-clay-600 dark:focus:ring-offset-stone-900" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded dark:bg-stone-900 border-clay-200 dark:border-stone-700 text-clay-500 focus:ring-clay-500 dark:focus:ring-clay-600 dark:focus:ring-offset-stone-900" name="remember">
                 <span class="ms-2 text-sm text-stone-600 dark:text-stone-400">{{ __('Remember me') }}</span>
             </label>
         </div>
@@ -46,7 +46,7 @@
         </div>
         <div class="mt-6 text-center">
     <a href="{{ route('google.redirect') }}"
-       class="flex w-full items-center justify-center gap-2 rounded-full border border-clay-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm hover:bg-clay-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700">
+       class="flex w-full items-center justify-center gap-2 rounded-full border border-clay-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-clay-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700">
         {{ __('Masuk dengan Google') }}
     </a>
 </div>

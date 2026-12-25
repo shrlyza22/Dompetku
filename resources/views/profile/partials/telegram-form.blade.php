@@ -11,7 +11,7 @@
 
 <section>
     <header>
-        <h2 class="text-lg font-bold text-stone-800 dark:text-stone-100">✈️ {{ __('Notifikasi Telegram') }}</h2>
+        <h2 class="text-lg font-bold text-stone-800 dark:text-stone-100">{{ __('Notifikasi Telegram') }}</h2>
         <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ __('Terima laporan dan peringatan langsung di chat Telegram kamu.') }}</p>
     </header>
 
@@ -29,7 +29,7 @@
         <form method="POST" action="{{ route('telegram.update') }}" class="mt-6 space-y-4">
             @csrf
             @method('PUT')
-            <p class="text-sm font-semibold text-sage-600 dark:text-sage-400">✅ {{ __('Terhubung') }}</p>
+            <p class="text-sm font-semibold text-sage-600 dark:text-sage-400">{{ __('Terhubung') }}</p>
 
             @foreach ($options as $event => [$label, $description])
                 <label class="flex items-start gap-3 cursor-pointer">
@@ -45,7 +45,7 @@
             <div>
                 <x-input-label for="telegram_hour" :value="__('Jam kirim pengingat dan laporan (WIB)')" />
                 <select id="telegram_hour" name="hour"
-                        class="mt-1 rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm text-sm">
+                        class="mt-1 rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
                     @foreach (range(0, 23) as $hour)
                         <option value="{{ $hour }}" @selected($settings['hour'] === $hour)>{{ sprintf('%02d:00', $hour) }}</option>
                     @endforeach

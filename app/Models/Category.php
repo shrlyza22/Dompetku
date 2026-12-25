@@ -33,17 +33,17 @@ class Category extends Model
     {
         $defaults = [
             // Pemasukan (income)
-            ['name' => 'Gaji', 'type' => 'income', 'color' => '#10B981'], // Emerald
-            ['name' => 'Investasi', 'type' => 'income', 'color' => '#3B82F6'], // Blue
-            ['name' => 'Bonus', 'type' => 'income', 'color' => '#F59E0B'], // Amber
-            ['name' => 'Lain-lain (Masuk)', 'type' => 'income', 'color' => '#6B7280'], // Gray
+            ['name' => 'Gaji', 'type' => 'income', 'color' => '#647645'],
+            ['name' => 'Investasi', 'type' => 'income', 'color' => '#4F7C82'],
+            ['name' => 'Bonus', 'type' => 'income', 'color' => '#D19A3F'],
+            ['name' => 'Lain-lain (Masuk)', 'type' => 'income', 'color' => '#8A7F76'],
 
             // Pengeluaran (expense)
-            ['name' => 'Makanan & Minuman', 'type' => 'expense', 'color' => '#EF4444'], // Red
-            ['name' => 'Transportasi', 'type' => 'expense', 'color' => '#EC4899'], // Pink
-            ['name' => 'Belanja', 'type' => 'expense', 'color' => '#8B5CF6'], // Violet
-            ['name' => 'Tagihan & Utilitas', 'type' => 'expense', 'color' => '#06B6D4'], // Cyan
-            ['name' => 'Hiburan', 'type' => 'expense', 'color' => '#10B981'], // Emerald
+            ['name' => 'Makanan & Minuman', 'type' => 'expense', 'color' => '#CC6B45'],
+            ['name' => 'Transportasi', 'type' => 'expense', 'color' => '#4F7C82'],
+            ['name' => 'Belanja', 'type' => 'expense', 'color' => '#C85B6D'],
+            ['name' => 'Tagihan & Utilitas', 'type' => 'expense', 'color' => '#D19A3F'],
+            ['name' => 'Hiburan', 'type' => 'expense', 'color' => '#7F9457'],
         ];
 
         foreach ($defaults as $cat) {

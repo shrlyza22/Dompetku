@@ -41,18 +41,18 @@
             <div class="flex items-center gap-5">
                 {{-- Preview Avatar --}}
                 <div class="relative shrink-0">
-                    <div class="w-20 h-20 rounded-full overflow-hidden ring-4 ring-clay-200 dark:ring-stone-700 shadow-md">
+                    <div class="w-20 h-20 rounded-full overflow-hidden ring-4 ring-clay-200 dark:ring-stone-700">
                         <template x-if="previewUrl">
                             <img :src="previewUrl" alt="Avatar Preview" class="w-full h-full object-cover" referrerpolicy="no-referrer">
                         </template>
                         <template x-if="!previewUrl">
-                            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-clay-300 to-blush-300 text-white text-2xl font-extrabold">
+                            <div class="w-full h-full flex items-center justify-center bg-clay-600 text-white text-2xl font-extrabold">
                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                             </div>
                         </template>
                     </div>
                     {{-- Camera icon overlay --}}
-                    <label for="avatar-upload" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-clay-500 hover:bg-clay-600 text-white flex items-center justify-center cursor-pointer shadow-md transition active:scale-95">
+                    <label for="avatar-upload" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-clay-600 hover:bg-clay-700 text-white flex items-center justify-center cursor-pointer transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -63,7 +63,7 @@
                 {{-- Upload Actions --}}
                 <div class="flex flex-col gap-2">
                     <label for="avatar-upload"
-                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-clay-700 dark:text-clay-300 bg-clay-50 dark:bg-stone-800 hover:bg-clay-100 dark:hover:bg-stone-700 cursor-pointer transition active:scale-95 border border-clay-200 dark:border-stone-700">
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-clay-700 dark:text-clay-300 bg-clay-50 dark:bg-stone-800 hover:bg-clay-100 dark:hover:bg-stone-700 cursor-pointer transition border border-clay-200 dark:border-stone-700">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                         </svg>
@@ -71,7 +71,7 @@
                     </label>
 
                     <button type="button" x-show="previewUrl" @click="triggerRemove()"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-blush-600 dark:text-blush-400 bg-blush-50 dark:bg-stone-800 hover:bg-blush-100 dark:hover:bg-stone-700 border border-blush-200 dark:border-stone-700 transition active:scale-95">
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-blush-600 dark:text-blush-400 bg-blush-50 dark:bg-stone-800 hover:bg-blush-100 dark:hover:bg-stone-700 border border-blush-200 dark:border-stone-700 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                         </svg>

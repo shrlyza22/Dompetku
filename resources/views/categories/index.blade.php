@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="title">{{ __('Categories') }}</x-slot>
     <x-slot name="header">
-        <h2 class="text-xl font-extrabold text-stone-800 dark:text-stone-200">{{ __('Kelola Kategori') }}</h2>
+        <h1 class="text-xl font-bold text-stone-900 dark:text-white">{{ __('Kelola Kategori') }}</h1>
     </x-slot>
 
     @php
-        $inputClass = 'rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm text-sm';
+        $inputClass = 'rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm';
         $editingId = old('editing_id');
     @endphp
 
@@ -13,7 +13,7 @@
         <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
             <!-- Form tambah -->
-            <div class="glass-card p-6 shadow-sm">
+            <div class="panel p-6">
                 <h3 class="font-bold text-stone-800 dark:text-stone-200 mb-4">{{ __('Tambah Kategori Baru') }}</h3>
 
                 <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
@@ -45,7 +45,7 @@
                     @endif
 
                     <button type="submit"
-                            class="w-full rounded-full bg-clay-500 px-4 py-2 text-sm font-bold text-white hover:bg-clay-600 transition-colors shadow-sm glow-clay">
+                            class="w-full rounded-full bg-clay-600 px-4 py-2 text-sm font-bold text-white hover:bg-clay-700 transition-colors">
                         {{ __('+ Simpan Kategori') }}
                     </button>
                 </form>
@@ -54,7 +54,7 @@
             <!-- Daftar per tipe -->
             <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 @foreach (['expense' => __('Pengeluaran'), 'income' => __('Pemasukan')] as $type => $label)
-                    <div class="glass-card p-6 shadow-sm">
+                    <div class="panel p-6">
                         <h3 class="font-bold mb-2 {{ $type === 'income' ? 'text-sage-600 dark:text-sage-400' : 'text-blush-600 dark:text-blush-400' }}">{{ $label }}</h3>
 
                         <ul class="divide-y divide-clay-100 dark:divide-stone-800/60">
@@ -106,7 +106,7 @@
                                             <button type="button" @click="editing = false"
                                                     class="rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 px-3 py-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 transition-colors">{{ __('Batal') }}</button>
                                             <button type="submit"
-                                                    class="rounded-full bg-clay-500 hover:bg-clay-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors">{{ __('Simpan') }}</button>
+                                                    class="rounded-full bg-clay-600 hover:bg-clay-700 px-3.5 py-1.5 text-xs font-bold text-white transition-colors">{{ __('Simpan') }}</button>
                                         </div>
                                     </form>
                                 </li>

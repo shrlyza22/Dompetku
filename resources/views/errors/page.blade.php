@@ -19,7 +19,12 @@
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 24px; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         main { max-width: 440px; text-align: center; }
-        img { width: 64px; height: 64px; }
+        /* Maskotnya memakai kelas Tailwind, yang tidak dimuat di sini */
+        .maskot { width: 200px; height: auto; }
+        .maskot > ellipse:first-child { fill: rgb(120 113 108 / .2); }
+        .maskot > g:first-of-type { stroke: #6E3722; }
+        .dark .maskot > g:first-of-type { stroke: #EDAD8F; }
+        .maskot [class*='stroke-stone'] { stroke: #A8A29E; }
         .code { margin: 24px 0 0; font-weight: 700; color: var(--code); }
         h1 { margin: 6px 0 10px; font-size: 1.9rem; line-height: 1.2; text-wrap: balance; }
         p { margin: 0; line-height: 1.6; color: var(--muted); }
@@ -30,7 +35,7 @@
 </head>
 <body>
     <main>
-        <img src="{{ asset('favicon.svg') }}" alt="Dompetku">
+        <x-maskot :mood="trim($__env->yieldContent('code')) === '503' ? 'tidur' : 'boncos'" />
         <p class="code">@yield('code')</p>
         <h1>@yield('title')</h1>
         <p>@yield('message')</p>
