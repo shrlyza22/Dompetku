@@ -1,109 +1,111 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel">
-<img src="https://img.shields.io/badge/TailwindCSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="TailwindCSS">
-<img src="https://img.shields.io/badge/MySQL-8-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-<img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
+<img src="public/favicon.svg" width="72" alt="Logo Dompetku">
 
-# 💸 Dompetku
+# Dompetku
 
-**Aplikasi manajemen keuangan pribadi yang modern dan manusiawi.**  
+**Aplikasi manajemen keuangan pribadi yang modern dan manusiawi.**<br>
 *Biar uangmu tahu jalan pulang. 🌿*
+
+<img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12">
+<img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2">
+<img src="https://img.shields.io/badge/TailwindCSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
+<img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
+
+### [Buka Dompetku →](https://web-production-d7f8e3d6.up.railway.app)
+
+Klik **Coba demo** (atau **Try the demo**) untuk mencobanya dengan data contoh, tanpa daftar.<br>
+Halaman pertama bisa agak lama terbuka kalau servernya sedang tidur.
 
 </div>
 
----
-
-## ✨ Fitur Unggulan
-
-- 📊 **Dashboard Interaktif** — Ringkasan saldo, pemasukan, pengeluaran, dan grafik arus kas bulanan
-- 💳 **Multi-Wallet** — Kelola beberapa dompet sekaligus (Tunai, BCA, GoPay, dll.)
-- 📝 **Pencatatan Transaksi** — Catat pemasukan & pengeluaran dengan kategori, filter, dan ekspor CSV/PDF
-- 🏷️ **Kategori Kustom** — Buat kategori sendiri sesuai kebiasaan belanja
-- 💰 **Budget Limit** — Set batas anggaran bulanan dengan visualisasi progress bar
-- 🌐 **Bilingual** — Antarmuka tersedia dalam Bahasa Indonesia & English
-- 🌙 **Dark Mode** — Nyaman dipakai kapan saja
-- 🧪 **Akun Demo** — Coba aplikasinya dengan data contoh tanpa mendaftar, terhapus otomatis setelah 24 jam
-- ✈️ **Notifikasi Telegram** — Peringatan anggaran, pengingat mencatat, serta laporan mingguan dan bulanan
-- 📄 **Laporan PDF** — Ringkasan bulanan yang bisa diunduh atau dibagikan
-- 🔐 **Google OAuth** — Login cepat dengan akun Google
-- 📱 **Responsive** — Tampil sempurna di laptop maupun HP
-- 🖼️ **Upload Foto Profil** — Personalisasi akun dengan foto sendiri
-
----
-
-## 🎨 Tampilan
-
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard Dompetku berisi ringkasan bulanan, grafik, dan transaksi terbaru](docs/screenshots/dashboard.png)
 
 | Mode gelap | Kelola dompet |
 |---|---|
-| ![Dashboard mode gelap](docs/screenshots/dashboard-gelap.png) | ![Halaman dompet](docs/screenshots/dompet.png) |
-
-> UI didesain dengan vibe **glassmorphism** + palet warna warm pastel (clay, blush, sage) terinspirasi dari Linear, Notion, dan Arc Browser.
+| ![Dashboard dalam mode gelap](docs/screenshots/dashboard-gelap.png) | ![Halaman dompet dengan saldo tiap dompet dan limit anggaran](docs/screenshots/dompet.png) |
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ Fitur
 
-| Layer | Teknologi |
+**Mencatat uang**
+- 📝 Catat pemasukan, pengeluaran, dan transfer antar dompet
+- 💳 Pisahkan uang di beberapa dompet, misalnya Tunai, BCA, dan GoPay
+- 🏷️ Buat kategori sendiri lengkap dengan warnanya
+- 🔎 Cari dan saring transaksi, lalu impor atau ekspor lewat CSV
+
+**Memantau uang**
+- 📊 Dashboard bulanan dengan saldo, arus kas, dan rincian per kategori
+- 💰 Limit anggaran bulanan dengan progress bar
+- 📄 Laporan PDF yang bisa diunduh atau dibagikan
+- ✈️ Bot Telegram untuk peringatan anggaran, pengingat mencatat, serta laporan mingguan dan bulanan
+
+**Kenyamanan**
+- 🧪 Akun demo pribadi untuk tiap pengunjung, terhapus otomatis setelah 24 jam
+- 🔐 Masuk dengan email atau akun Google
+- 🌐 Bahasa Indonesia dan Inggris
+- 🌙 Mode terang dan gelap, nyaman di laptop maupun HP
+
+---
+
+## 🛠️ Teknologi
+
+| Bagian | Teknologi |
 |---|---|
 | Backend | Laravel 12, PHP 8.2 |
-| Frontend | Blade, Tailwind CSS v3, Alpine.js |
-| Database | MySQL 8 |
-| Auth | Laravel Breeze + Google OAuth (Socialite) |
-| Charts | Chart.js |
-| PDF | DomPDF |
-| Notifikasi | Telegram Bot API |
-| Testing | Pest |
-| Build Tool | Vite |
+| Tampilan | Blade, Tailwind CSS 3, Alpine.js, Chart.js |
+| Database | MySQL |
+| Login | Laravel Breeze, Google OAuth (Socialite) |
+| Laporan dan notifikasi | DomPDF, Telegram Bot API |
+| Test | Pest |
+| Build dan hosting | Vite 7, Railway |
 
 ---
 
-## 🚀 Instalasi Lokal
+## 🔒 Keamanan
 
-### Prasyarat
-- PHP >= 8.2
-- Composer
-- Node.js >= 18
-- MySQL
+- Setiap user hanya bisa membuka dan mengubah datanya sendiri
+- Percobaan login, pendaftaran, dan akun demo dibatasi per pengunjung
+- Akun Google hanya dihubungkan kalau emailnya sudah diverifikasi Google
+- Tautan Telegram hanya bisa dipakai sekali dan kedaluwarsa dalam 15 menit
+- Pengaturan akun demo dikunci
+- Header keamanan mencegah web lain menampilkan Dompetku di dalam halamannya
 
-### Langkah-langkah
+---
 
-```bash
-# 1. Clone repository
-git clone https://github.com/shrlyza22/Dompetku.git
-cd Dompetku
+## 🚀 Menjalankan di Laptop
 
-# 2. Install PHP dependencies
-composer install
+**Yang dibutuhkan:** PHP 8.2 ke atas, Composer, Node.js 20.19 ke atas (atau 22.12 ke atas), dan MySQL atau MariaDB.
 
-# 3. Install Node dependencies
-npm install
+1. Ambil kodenya dan pasang paketnya:
 
-# 4. Salin file environment
-cp .env.example .env
+   ```bash
+   git clone https://github.com/shrlyza22/Dompetku.git
+   cd Dompetku
+   composer install
+   npm install
+   ```
 
-# 5. Generate app key
-php artisan key:generate
+2. Siapkan file `.env`:
 
-# 6. Konfigurasi database di .env
-# DB_DATABASE, DB_USERNAME, DB_PASSWORD
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-# 7. Jalankan migrasi
-php artisan migrate
+3. Buat database kosong, misalnya `dompetku`, lalu isi `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
 
-# 8. Buat symlink storage
-php artisan storage:link
+4. Siapkan tabel dan tampilan, lalu jalankan:
 
-# 9. Build assets
-npm run build
+   ```bash
+   php artisan migrate
+   php artisan storage:link
+   npm run build
+   php artisan serve
+   ```
 
-# 10. Jalankan server
-php artisan serve
-```
-
-Buka `http://localhost:8000` di browser, lalu pilih **Coba demo** untuk langsung melihat aplikasinya berisi data.
+Buka `http://localhost:8000`, lalu pilih **Coba demo** untuk langsung melihat aplikasinya berisi data.
 
 ### Menjalankan test
 
@@ -111,49 +113,119 @@ Buka `http://localhost:8000` di browser, lalu pilih **Coba demo** untuk langsung
 php artisan test
 ```
 
----
-
-## 🔐 Konfigurasi Google OAuth (Opsional)
-
-1. Buka [Google Cloud Console](https://console.cloud.google.com)
-2. Buat project baru → **APIs & Services** → **Credentials**
-3. Buat **OAuth 2.0 Client ID** (Web Application)
-4. Tambahkan Authorized redirect URI: `http://localhost:8000/auth/google/callback` (harus sama persis dengan alamat yang kamu buka, termasuk port-nya)
-5. Isi di `.env`:
-
-```env
-GOOGLE_CLIENT_ID=your-client-id
-GOOGLE_CLIENT_SECRET=your-client-secret
-```
+Test memakai database SQLite sementara di memori, jadi data di MySQL tidak tersentuh. Ekstensi PHP `pdo_sqlite` harus aktif.
 
 ---
 
-## ✈️ Notifikasi Telegram (Opsional)
+## ⚙️ Pengaturan Opsional
+
+<details>
+<summary><b>Login dengan Google</b></summary>
+
+<br>
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials) dan buat **OAuth client ID** bertipe **Web application**
+2. Di **Authorized redirect URIs**, tambahkan `http://localhost:8000/auth/google/callback`. Alamatnya harus sama persis dengan yang kamu buka, termasuk port-nya
+3. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `.env`
+4. Supaya semua orang bisa login, ubah status aplikasi menjadi **In production** di halaman [Audience](https://console.cloud.google.com/auth/audience)
+
+Kalau muncul `cURL error 60` di Windows, isi `CA_BUNDLE` dengan lokasi file `ca-bundle.crt`.
+
+</details>
+
+<details>
+<summary><b>Bot Telegram</b></summary>
+
+<br>
 
 1. Buat bot lewat [@BotFather](https://t.me/BotFather), lalu isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_BOT_USERNAME` di `.env`
-2. **Di laptop:** jalankan `php artisan telegram:listen` untuk menerima pesan bot, dan `php artisan schedule:work` untuk notifikasi terjadwal
-3. **Saat online:** isi `TELEGRAM_WEBHOOK_SECRET`, jalankan `php artisan telegram:webhook` sekali, dan pastikan scheduler Laravel berjalan
-4. Tiap user menghubungkan akun dan memilih notifikasinya di halaman Profil
+2. Jalankan dua perintah ini di terminal terpisah:
+
+   ```bash
+   php artisan telegram:listen   # menerima pesan bot
+   php artisan schedule:work     # mengirim notifikasi terjadwal
+   ```
+
+3. Tiap user menghubungkan akunnya dan memilih notifikasi di halaman **Profil**
+
+Satu bot hanya bisa terhubung ke satu tempat. Kalau botnya sudah dipakai web online, `telegram:listen` akan ditolak. Pakai bot lain untuk laptop.
+
+</details>
+
+<details>
+<summary><b>Email untuk lupa password</b></summary>
+
+<br>
+
+Selama `MAIL_MAILER=log`, email tidak terkirim dan **Lupa password** disembunyikan. Isi pengaturan `MAIL_*` dengan layanan SMTP untuk mengaktifkannya.
+
+</details>
+
+---
+
+## ☁️ Deploy ke Railway
+
+1. Pasang [Railway CLI](https://docs.railway.com/cli), lalu buat project dengan database MySQL dan service `web`:
+
+   ```bash
+   railway login
+   railway init --name dompetku
+   railway add --database mysql
+   railway add --service web
+   railway domain --service web
+   ```
+
+2. Buat kunci baru dengan `php artisan key:generate --show`, lalu isi variabel service `web` di dashboard Railway:
+
+   ```env
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:isi-dengan-kuncimu
+   APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+   LOG_CHANNEL=stderr
+   SESSION_SECURE_COOKIE=true
+
+   DB_CONNECTION=mysql
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_DATABASE=${{MySQL.MYSQLDATABASE}}
+   DB_USERNAME=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   ```
+
+   Tambahkan juga variabel Google dan Telegram kalau dipakai. Untuk Telegram, `TELEGRAM_WEBHOOK_SECRET` wajib diisi teks acak berisi huruf dan angka.
+
+3. Upload kodenya. Migrasi database berjalan otomatis:
+
+   ```bash
+   railway up --service web
+   ```
+
+4. Daftarkan `https://alamat-webmu/auth/google/callback` di Google Cloud Console, lalu sambungkan bot Telegram:
+
+   ```bash
+   railway run --service web -- php artisan telegram:webhook
+   ```
+
+**Yang belum berjalan di web online saat ini:** notifikasi Telegram terjadwal, karena scheduler Laravel belum dipasang. Foto profil yang diunggah juga bisa hilang saat deploy ulang, karena belum ada penyimpanan permanen untuk file.
 
 ---
 
 ## 📁 Struktur Project
 
 ```
-dompetku/
+Dompetku/
 ├── app/
 │   ├── Console/Commands/     # Perintah bot Telegram
-│   ├── Http/Controllers/     # DashboardController, TransactionController, dll.
+│   ├── Http/Controllers/     # Halaman dan form
+│   ├── Http/Middleware/      # Bahasa, akun demo, dan keamanan
 │   ├── Models/               # User, Transaction, Wallet, Category
 │   └── Services/             # Laporan, PDF, impor CSV, akun demo, Telegram
 ├── database/migrations/      # Skema database
-├── lang/                     # Terjemahan ID & EN
-├── resources/views/          # Blade templates
-│   ├── dashboard.blade.php
-│   ├── transactions/
-│   ├── wallets/
-│   └── layouts/
-├── routes/web.php
+├── docs/screenshots/         # Gambar untuk README ini
+├── lang/                     # Terjemahan Indonesia dan Inggris
+├── resources/views/          # Tampilan (Blade)
+├── routes/                   # Alamat halaman dan jadwal
 └── tests/                    # Test otomatis (Pest)
 ```
 
@@ -162,10 +234,3 @@ dompetku/
 ## 🤝 Kontribusi
 
 Pull request sangat disambut! Untuk perubahan besar, buka issue terlebih dahulu.
-
----
-</div>
-
-<!-- Pair Extraordinaire collaboration update -->
-
-<!-- collaboration update -->
