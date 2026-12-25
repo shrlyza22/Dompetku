@@ -283,5 +283,9 @@
     "Demo langsung terbuka dengan data contoh, tanpa daftar.": "The demo opens right away with sample data, no sign-up needed.",
     "Ini akun demo": "This is a demo account",
     "Di akun sungguhan, halaman ini berisi foto profil, notifikasi Telegram, kata sandi, dan hapus akun.": "In a real account, this page has your profile photo, Telegram notifications, password, and account deletion.",
-    "Nama dompet berhasil diubah!": "Wallet renamed!"
+    "Nama dompet berhasil diubah!": "Wallet renamed!",
+    "Bulan": "Month",
+    "Tahun": "Year",
+    "Menu": "Menu",
+    "Lupa password belum tersedia.": "Password reset is not available yet."
 }

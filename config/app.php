@@ -67,6 +67,9 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
+    // Diisi otomatis oleh Railway
+    'on_railway' => env('RAILWAY_ENVIRONMENT_ID') !== null,
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

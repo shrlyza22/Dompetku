@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\UseRailwayClientIp::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // Di Railway, HTTPS berhenti di proxy. Tanpa ini Laravel mengira alamatnya http.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
 

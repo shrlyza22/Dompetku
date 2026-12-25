@@ -6,7 +6,7 @@
             <!-- LEFT: Logo + Nav Links -->
             <div class="flex items-center">
                 <!-- Logo -->
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('dashboard') }}" aria-label="Dompetku" class="flex items-center gap-2 shrink-0">
                     <span class="flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-clay-400 to-blush-400 text-white shadow-sm">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h11A2.5 2.5 0 0119 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 16.5v-9z"/>
@@ -116,7 +116,7 @@
 
                 <x-theme-toggle />
 
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-400 dark:text-stone-500 hover:text-clay-600 dark:hover:text-clay-300 hover:bg-clay-50 dark:hover:bg-stone-800 focus:outline-none transition duration-150 ease-in-out">
+                <button @click="open = ! open" aria-label="{{ __('Menu') }}" :aria-expanded="open" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-400 dark:text-stone-500 hover:text-clay-600 dark:hover:text-clay-300 hover:bg-clay-50 dark:hover:bg-stone-800 focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

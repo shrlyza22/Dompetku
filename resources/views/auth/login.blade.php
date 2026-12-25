@@ -34,7 +34,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
+            @if (\App\Http\Middleware\RequireMail::ready())
                 <a class="underline text-sm text-stone-600 dark:text-stone-400 hover:text-clay-600 dark:hover:text-clay-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-clay-500 dark:focus:ring-offset-stone-900" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>

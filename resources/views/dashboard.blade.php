@@ -6,7 +6,7 @@
                 {{ __('Halo, :name! 👋', ['name' => auth()->user()->name]) }}
             </h2>
             <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
-                <select name="month" onchange="this.form.submit()"
+                <select name="month" aria-label="{{ __('Bulan') }}" onchange="this.form.submit()"
                         class="rounded-xl border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200 text-xs font-bold focus:border-clay-500 focus:ring-clay-500 shadow-sm py-1.5 pl-3 pr-8">
                     @foreach($availableMonths as $num => $name)
                         <option value="{{ $num }}" {{ $month == $num ? 'selected' : '' }}>
@@ -14,7 +14,7 @@
                         </option>
                     @endforeach
                 </select>
-                <select name="year" onchange="this.form.submit()"
+                <select name="year" aria-label="{{ __('Tahun') }}" onchange="this.form.submit()"
                         class="rounded-xl border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200 text-xs font-bold focus:border-clay-500 focus:ring-clay-500 shadow-sm py-1.5 pl-3 pr-8">
                     @foreach($availableYears as $y)
                         <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>
@@ -27,21 +27,21 @@
     </x-slot>
     <x-slot name="footer">1</x-slot>
 
-    <div class="pt-8 pb-16">
+    <div class="pt-5 md:pt-8 pb-16">
         <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10">
             <!-- Welcome Header (Gen-Z Style) -->
-            <div class="relative overflow-hidden glass-card p-8 rounded-3xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border-clay-500/10 glow-clay">
+            <div class="relative overflow-hidden glass-card p-5 md:p-8 rounded-3xl mb-5 md:mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border-clay-500/10 glow-clay">
                 <div class="z-10 text-center md:text-left">
                     <span class="inline-block text-xs font-extrabold uppercase tracking-widest text-clay-600 dark:text-clay-300 bg-clay-500/10 px-3.5 py-1.5 rounded-xl mb-3">#AturDuitBiarGaBoncos 💸</span>
-                    <h1 class="text-3xl font-extrabold text-stone-900 dark:text-white leading-tight">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white leading-tight">
                         {{ __('Atur Duitmu, Bebas Boncos! 🚀') }}
                     </h1>
                     <p class="text-stone-500 dark:text-stone-400 text-sm mt-2 max-w-lg">
                         {{ __('Gimana nih finansial kamu bulan ini? Yuk catat terus pemasukan dan pengeluaran kamu biar saldo tabungan tetep aman dan bebas boncos! 🚀') }}
                     </p>
                 </div>
-                <!-- Decorative illustration -->
-                <div class="flex-shrink-0 relative w-40 h-40 md:w-48 md:h-48 float-animation">
+                {{-- Disembunyikan di HP supaya saldo langsung terlihat --}}
+                <div class="hidden md:block flex-shrink-0 relative md:w-48 md:h-48 float-animation">
                     <svg viewBox="0 0 200 200" class="w-full h-full">
                         <defs>
                             <linearGradient id="blobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -254,7 +254,7 @@
     <!-- Chart.js Script Integration -->
     @if ($totalIncome > 0 || $totalExpense > 0)
         @push('scripts')
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     // Berupa fungsi, supaya warnanya dihitung ulang saat tema diganti
