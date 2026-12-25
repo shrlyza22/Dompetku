@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Services\Telegram;
+
+use App\Models\Transaction;
+use App\Models\User;
+use App\Services\PeriodReport;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Mencatat dan membatalkan transaksi yang ditulis lewat chat.
+ */
+class ChatRecorder
+{
+    private const MAX_LINES = 20;
+
+    public function __construct(private TelegramNotifier $notifier) {}
+
+    // Satu baris satu transaksi. Kalau ada baris yang salah, tidak ada yang disimpan.
+    public function record(User $user, string $text): string
+    {
+        $lines = collect(preg_split('/\R/u', $text))->map(fn ($line) => trim($line))->filter()->values();
+
+        if ($lines->count() > self::MAX_LINES) {
+            return __('Maksimal :max transaksi sekali kirim.', ['max' => self::MAX_LINES]);
+        }
+
+        $parser = new ChatTransactionParser($user);
+        $results = $lines->map(fn ($line) => $parser->parse($line));
+        $errors = $results->filter(fn ($result) => isset($result['error']));
+
+        if ($errors->isNotEmpty()) {
+            return '<b>'.__('Belum ada yang dicatat').'</b>'."\n".$errors
+                ->map(fn ($result, $i) => '"'.e(mb_strimwidth($lines[$i], 0, 60, '…')).'": '.e($result['error']))
+                ->implode("\n");
+        }
+
+        $transactions = DB::transaction(function () use ($user, $results) {
+            $created = $results->map(fn ($result) => $user->transactions()->create($result['data']));
+            $user->forceFill(['telegram_sent' => [...($user->telegram_sent ?? []), 'recorded' => $created->pluck('id')->all()]])->save();
+
+            return $created;
+        });
+
+        return $this->summary($user, $transactions);
+    }
+
+    // Membatalkan pesan terakhir yang berhasil dicatat
+    public function undo(User $user): string
+    {
+        $sent = $user->telegram_sent ?? [];
+        $transactions = $user->transactions()->whereKey($sent['recorded'] ?? [])->get();
+
+        if ($transactions->isEmpty()) {
+            return __('Tidak ada catatan dari chat yang bisa dibatalkan.');
+        }
+
+        unset($sent['recorded']);
+        DB::transaction(function () use ($user, $transactions, $sent) {
+            $transactions->each->delete();
+            $user->forceFill(['telegram_sent' => $sent])->save();
+        });
+
+        return '<b>'.__('Dibatalkan').'</b>'."\n".$transactions->map(fn ($trx) => $this->line($trx))->implode("\n");
+    }
+
+    private function summary(User $user, Collection $transactions): string
+    {
+        $transactions->each->load(['wallet', 'category']);
+
+        $lines = ['✅ <b>'.__('Tercatat').'</b>'];
+        foreach ($transactions as $trx) {
+            $lines[] = $this->line($trx);
+            $lines[] = e(implode(' · ', array_filter([
+                $this->notifier::now()->isSameDay($trx->date) ? __('Hari ini') : $trx->date->translatedFormat('l, j M Y'),
+                $trx->category?->name,
+                $trx->wallet->name ?? __('Tanpa Dompet'),
+            ])));
+        }
+
+        $lines[] = '';
+        if ($transactions->contains('wallet_id', null) && $wallet = $user->wallets()->first()) {
+            $lines[] = __('Supaya masuk ke dompet, tulis namanya juga, misalnya: :example', ['example' => 'kopi 20rb '.e($wallet->name)]);
+        }
+        $lines[] = __('Salah? Kirim /batal');
+
+        return implode("\n", $lines);
+    }
+
+    private function line(Transaction $trx): string
+    {
+        return e($trx->title).': '.($trx->type === 'income' ? '+' : '-').PeriodReport::rupiah((float) $trx->amount);
+    }
+}

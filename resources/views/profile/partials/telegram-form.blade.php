@@ -12,7 +12,7 @@
 <section>
     <header>
         <h2 class="text-lg font-bold text-stone-800 dark:text-stone-100">{{ __('Notifikasi Telegram') }}</h2>
-        <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ __('Terima laporan dan peringatan langsung di chat Telegram kamu.') }}</p>
+        <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ __('Catat transaksi lewat chat, dan terima laporan serta peringatan langsung di Telegram.') }}</p>
     </header>
 
     @if (! \App\Services\Telegram\TelegramClient::configured())
@@ -30,6 +30,15 @@
             @csrf
             @method('PUT')
             <p class="text-sm font-semibold text-sage-600 dark:text-sage-400">{{ __('Terhubung') }}</p>
+
+            <div class="text-sm text-stone-700 dark:text-stone-300">
+                <p class="font-semibold text-stone-800 dark:text-stone-200">{{ __('Kelupaan mencatat? Kirim ke bot, misalnya:') }}</p>
+                <ul class="mt-2 space-y-1 border-l-2 border-clay-300 dark:border-clay-700 pl-3">
+                    <li>kopi 20rb</li>
+                    <li>{{ __('kemarin bensin 50rb') }}</li>
+                    <li>{{ __('+ jual baju 150rb') }} <span class="text-stone-500 dark:text-stone-400">({{ __('tanda + untuk pemasukan') }})</span></li>
+                </ul>
+            </div>
 
             @foreach ($options as $event => [$label, $description])
                 <label class="flex items-start gap-3 cursor-pointer">
