@@ -31,25 +31,12 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <style>
-            body { font-family: 'Plus Jakarta Sans', sans-serif !important; }
-            .glass-card {
-                background: rgba(255, 253, 249, 0.75) !important;
-                backdrop-filter: blur(16px) !important;
-                -webkit-backdrop-filter: blur(16px) !important;
-                border: 2px solid rgba(204, 107, 69, 0.12) !important;
-            }
-            .dark .glass-card {
-                background: rgba(41, 31, 26, 0.7) !important;
-                border: 2px solid rgba(237, 173, 143, 0.08) !important;
-            }
-        </style>
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-10 sm:pt-0 px-4 bg-gradient-to-br from-sand-50 via-blush-50/50 to-clay-50/40 dark:from-stone-950 dark:via-stone-900 dark:to-stone-950 transition-colors duration-300">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-10 sm:pt-0 px-4 bg-sand-50 dark:bg-stone-950 transition-colors duration-300">
             <div class="w-full sm:max-w-md flex items-center justify-between px-1">
                 <a href="/" class="flex items-center gap-2">
-                    <span class="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-clay-400 to-blush-400 text-white shadow-md">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-2xl bg-clay-600 text-white">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h11A2.5 2.5 0 0119 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 16.5v-9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"/>
@@ -63,7 +50,9 @@
                 </div>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-6 glass-card shadow-lg overflow-hidden rounded-3xl">
+            {{-- Berdiri di tepi atas kotak form --}}
+            <x-maskot class="relative z-10 w-28 h-auto mt-4 -mb-8" />
+            <div class="w-full sm:max-w-md mt-6 px-6 py-6 panel">
                 {{ $slot }}
             </div>
         </div>

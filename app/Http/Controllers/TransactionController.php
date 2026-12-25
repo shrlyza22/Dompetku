@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Services\PeriodReport;
 use App\Services\Telegram\TelegramNotifier;
 use App\Services\TransactionCsvImporter;
 use App\Services\TransactionPdf;
@@ -14,13 +15,30 @@ class TransactionController extends Controller
     // Halaman daftar transaksi dengan pencarian & filter
     public function index(Request $request)
     {
+        $filters = $this->filters($request);
         $transactions = auth()->user()->transactions()
             ->with(['wallet', 'targetWallet', 'category'])
-            ->filter($this->filters($request))
+            ->filter($filters)
             ->latest('date')
             ->latest('id')
-            ->paginate(15)
+            ->paginate(20)
             ->withQueryString();
+
+        // Total per hari dihitung dari semua transaksi hari itu, karena satu hari bisa terpotong ke halaman berikutnya
+        $dayTotals = [];
+        if ($transactions->isNotEmpty()) {
+            $rows = auth()->user()->transactions()
+                ->filter($filters)
+                ->whereDate('date', '>=', $transactions->last()->date->toDateString())
+                ->whereDate('date', '<=', $transactions->first()->date->toDateString())
+                ->selectRaw('date, type, sum(amount) as total')
+                ->groupBy('date', 'type')
+                ->get();
+            foreach ($rows as $row) {
+                $dayTotals[$row->date->toDateString()][$row->type] = (float) $row->total;
+            }
+        }
+        $rupiah = PeriodReport::rupiah(...);
 
         $wallets = auth()->user()->wallets;
         $categories = auth()->user()->categories;
@@ -30,7 +48,7 @@ class TransactionController extends Controller
             ? auth()->user()->transactions()->find($request->integer('edit'))
             : null;
 
-        return view('transactions.index', compact('transactions', 'wallets', 'categories', 'editTransaction'));
+        return view('transactions.index', compact('transactions', 'dayTotals', 'rupiah', 'wallets', 'categories', 'editTransaction'));
     }
 
     // Form tambah berupa modal di halaman daftar

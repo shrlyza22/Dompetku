@@ -2,258 +2,147 @@
     <x-slot name="title">{{ __('Transaksi') }}</x-slot>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-bold text-stone-800 dark:text-stone-200">{{ __('Daftar Transaksi') }}</h2>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('transactions.export.csv', request()->query()) }}"
-                   class="rounded-full bg-sage-500/90 px-4 py-2 text-sm font-bold text-white hover:bg-sage-600 shadow-sm transition-all duration-200 transform hover:scale-[1.02] active:scale-95"
-                   title="{{ __('Ekspor CSV') }}">
-                   {{ __('Ekspor CSV') }}
-                </a>
-                <a href="{{ route('transactions.export.pdf', request()->query()) }}"
-                   class="rounded-full bg-blush-500/90 px-4 py-2 text-sm font-bold text-white hover:bg-blush-600 shadow-sm transition-all duration-200 transform hover:scale-[1.02] active:scale-95"
-                   title="{{ __('Ekspor PDF') }}">
-                   {{ __('Ekspor PDF') }}
-                </a>
-                <button onclick="openImportModal()"
-                   class="rounded-full bg-stone-500/90 px-4 py-2 text-sm font-bold text-white hover:bg-stone-600 shadow-sm transition-all duration-200 transform hover:scale-[1.02] active:scale-95"
-                   title="{{ __('Import CSV') }}">
-                   {{ __('Import CSV') }}
-                </button>
-                <button onclick="openCreateModal()"
-                   class="rounded-full bg-clay-500 px-4 py-2 text-sm font-bold text-white hover:bg-clay-600 shadow-md transition-all duration-300 transform hover:scale-[1.02] active:scale-95 glow-clay">
-                    {{ __('+ Tambah Transaksi') }}
-                </button>
+            <h1 class="text-xl font-bold text-stone-900 dark:text-white">{{ __('Transaksi') }}</h1>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <button type="button" onclick="openImportModal()" class="btn-quiet px-3 sm:px-4">{{ __('Import CSV') }}</button>
+                <a href="{{ route('transactions.export.csv', request()->query()) }}" class="btn-quiet px-3 sm:px-4">{{ __('Ekspor CSV') }}</a>
+                <a href="{{ route('transactions.export.pdf', request()->query()) }}" class="btn-quiet px-3 sm:px-4">{{ __('Ekspor PDF') }}</a>
+                {{-- Di HP memakai tombol + di pojok layar --}}
+                <button type="button" onclick="openCreateModal()" class="btn-main hidden lg:inline-flex">{{ __('Tambah Transaksi') }}</button>
             </div>
         </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-10">
+    <div class="pt-6 pb-24">
+        <div class="mx-auto max-w-screen-lg px-4 sm:px-6 lg:px-10">
 
-            <!-- Header Banner (Gen-Z Style) -->
-            <div class="relative overflow-hidden glass-card p-6 rounded-3xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border-clay-500/10 glow-clay">
-                <div class="z-10 text-center md:text-left col-span-2">
-                    <h1 class="text-2xl font-extrabold text-stone-900 dark:text-white leading-tight">
-                        {{ __('Catatan Arus Kas Kamu 💸') }}
-                    </h1>
-                    <p class="text-stone-500 dark:text-stone-400 text-sm mt-1 max-w-md">
-                        {{ __('Semua riwayat pengeluaran dan pemasukan kamu terkumpul di sini. Saring berdasarkan dompet, kategori, atau tanggal!') }}
-                    </p>
-                </div>
-                <!-- Decorative illustration -->
-                <div class="flex-shrink-0 relative w-28 h-28 md:w-32 md:h-32 float-animation">
-                    <svg viewBox="0 0 200 200" class="w-full h-full">
-                        <defs>
-                            <linearGradient id="trxBlobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#F3C7CE" />
-                                <stop offset="100%" stop-color="#F5CDBC" />
-                            </linearGradient>
-                        </defs>
-                        <path fill="url(#trxBlobGrad)" opacity="0.9" d="M44.5,-53.2C56.9,-43.6,65.6,-28.9,68.4,-13C71.2,3,68.1,20.1,58.9,33.6C49.7,47.1,34.4,57,17.8,62.5C1.2,68,-16.7,69.1,-31.9,63C-47.1,56.9,-59.6,43.6,-66.1,27.6C-72.6,11.6,-73.1,-7.1,-66.6,-22.5C-60.1,-37.9,-46.6,-50,-32,-58.7C-17.4,-67.4,-1.7,-72.7,12.8,-70.8C27.3,-68.9,32.1,-62.8,44.5,-53.2Z" transform="translate(100 100)" />
-                        <g transform="translate(66 58)">
-                            <rect x="0" y="0" width="60" height="84" rx="8" fill="#FFFDF9" stroke="#A84457" stroke-width="3"/>
-                            <path d="M8 18 H52 M8 34 H52 M8 50 H38" stroke="#A84457" stroke-width="3" stroke-linecap="round"/>
-                            <circle cx="46" cy="66" r="9" fill="#9AAC70"/>
-                            <path d="M42 66 l3 3 l6 -7" stroke="#FFFDF9" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                        </g>
-                    </svg>
-                </div>
-            </div>
+            @php
+                $isFiltered = request()->anyFilled(['search', 'type', 'wallet_id', 'category_id', 'start_date', 'end_date']);
+                $field = 'mt-1 block w-full rounded-lg border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 dark:text-stone-200 focus:border-clay-500 focus:ring-clay-500 text-sm';
+                $label = 'block text-sm font-semibold text-stone-700 dark:text-stone-300';
+            @endphp
 
-            <!-- Filter Form Section (Glassmorphic) -->
-            <div class="glass-card p-5 rounded-2xl shadow-sm mb-6">
-                <form method="GET" action="{{ route('transactions.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 items-end">
-
-                    <!-- Search Input -->
-                    <div>
-                        <label for="search" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Cari Transaksi') }}</label>
-                        <input type="text" name="search" id="search" value="{{ request('search') }}" placeholder="{{ __('Judul / catatan...') }}"
-                               class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                    </div>
-
-                    <!-- Type Selector -->
-                    <div>
-                        <label for="type" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Tipe') }}</label>
-                        <select name="type" id="type"
-                                class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                            <option value="">{{ __('Semua Tipe') }}</option>
-                            <option value="income" {{ request('type') === 'income' ? 'selected' : '' }}>{{ __('Pemasukan') }}</option>
-                            <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>{{ __('Pengeluaran') }}</option>
-                            <option value="transfer" {{ request('type') === 'transfer' ? 'selected' : '' }}>{{ __('Transfer') }}</option>
-                        </select>
-                    </div>
-
-                    <!-- Wallet Selector -->
-                    <div>
-                        <label for="wallet_id" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Dompet') }}</label>
-                        <select name="wallet_id" id="wallet_id"
-                                class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                            <option value="">{{ __('Semua Dompet') }}</option>
-                            @foreach($wallets as $wallet)
-                                <option value="{{ $wallet->id }}" {{ request('wallet_id') == $wallet->id ? 'selected' : '' }}>
-                                    {{ $wallet->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- Category Selector -->
-                    <div>
-                        <label for="category_id" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Kategori') }}</label>
-                        <select name="category_id" id="category_id"
-                                class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                            <option value="">{{ __('Semua Kategori') }}</option>
-                            @foreach($categories as $category)
-                                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }} ({{ $category->type === 'income' ? __('Pemasukan') : __('Pengeluaran') }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- Start Date -->
-                    <div>
-                        <label for="start_date" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Mulai Tanggal') }}</label>
-                        <input type="date" name="start_date" id="start_date" value="{{ request('start_date') }}"
-                               class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                    </div>
-
-                    <!-- End Date -->
-                    <div>
-                        <label for="end_date" class="block text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">{{ __('Sampai Tanggal') }}</label>
-                        <input type="date" name="end_date" id="end_date" value="{{ request('end_date') }}"
-                               class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm w-full text-sm">
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="flex gap-2">
-                        <button type="submit"
-                                class="flex-1 rounded-lg bg-clay-500 px-4 py-2 text-sm font-bold text-white hover:bg-clay-600 transition-colors shadow-sm focus:outline-none">
-                            {{ __('Filter') }}
-                        </button>
-                        @if(request()->anyFilled(['search', 'type', 'wallet_id', 'category_id', 'start_date', 'end_date']))
-                            <a href="{{ route('transactions.index') }}"
-                               class="rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 px-4 py-2 text-sm font-bold text-stone-700 dark:text-stone-300 transition-colors shadow-sm text-center">
-                                {{ __('Reset') }}
-                            </a>
-                        @endif
-                    </div>
-
-                </form>
-            </div>
-
-            <!-- Table Container (Glassmorphic) -->
-            <div class="overflow-hidden glass-card shadow-sm sm:rounded-2xl">
-                @if ($transactions->isEmpty())
-                    @if(request()->anyFilled(['search', 'type', 'wallet_id', 'category_id', 'start_date', 'end_date']))
-                        <p class="p-8 text-center text-stone-500 dark:text-stone-400">{{ __('Tidak ada transaksi yang cocok dengan filter pencarian.') }}</p>
-                    @else
-                        <p class="p-8 text-center text-stone-500 dark:text-stone-400">{{ __('Belum ada transaksi. Yuk catat pengeluaran pertama!') }}</p>
+            <!-- Cari dan saring -->
+            <form method="GET" action="{{ route('transactions.index') }}"
+                  x-data="{ open: {{ request()->anyFilled(['type', 'wallet_id', 'category_id', 'start_date', 'end_date']) ? 'true' : 'false' }} }">
+                <div class="flex flex-wrap gap-2.5">
+                    <input type="search" name="search" id="search" value="{{ request('search') }}" placeholder="{{ __('Cari Transaksi') }}" aria-label="{{ __('Cari Transaksi') }}"
+                           class="min-w-0 flex-1 basis-32 rounded-full border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 dark:text-stone-200 focus:border-clay-500 focus:ring-clay-500 text-sm px-4">
+                    <button type="submit" class="btn-quiet">{{ __('Cari') }}</button>
+                    <button type="button" class="btn-quiet" @click="open = ! open" :aria-expanded="open" aria-controls="filters">{{ __('Saring') }}</button>
+                    @if ($isFiltered)
+                        <a href="{{ route('transactions.index') }}" class="self-center px-2 text-sm font-semibold text-clay-600 dark:text-clay-300 hover:underline">{{ __('Reset') }}</a>
                     @endif
-                @else
-                    <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-clay-500/5 text-stone-600 dark:text-stone-300 border-b border-clay-100 dark:border-stone-800/60">
-                            <tr>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs">{{ __('Tanggal') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs">{{ __('Judul') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs">{{ __('Tipe') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs">{{ __('Dompet') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs">{{ __('Kategori') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs text-right">{{ __('Jumlah (Rp)') }}</th>
-                                <th class="px-6 py-4 font-bold uppercase tracking-wider text-xs text-center">{{ __('Aksi') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-clay-100 dark:divide-stone-800/60">
-                            @foreach ($transactions as $trx)
-                                <tr class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors duration-150">
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $trx->date->translatedFormat('d M Y') }}</td>
-                                    <td class="px-6 py-4">
-                                        <div class="font-semibold text-stone-900 dark:text-white">{{ $trx->title }}</div>
-                                        @if($trx->description)
-                                            <div class="text-xs text-stone-400 dark:text-stone-500 mt-0.5 max-w-xs truncate">{{ $trx->description }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        @if ($trx->type === 'income')
-                                            <span class="rounded-md bg-sage-500/10 px-2.5 py-1 text-xs font-bold text-sage-600 dark:text-sage-400">{{ __('Pemasukan') }}</span>
-                                        @elseif ($trx->type === 'expense')
-                                            <span class="rounded-md bg-blush-500/10 px-2.5 py-1 text-xs font-bold text-blush-600 dark:text-blush-400">{{ __('Pengeluaran') }}</span>
-                                        @else
-                                            <span class="rounded-md bg-blue-500/10 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400">{{ __('Transfer') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="text-sm font-medium text-stone-600 dark:text-stone-400">
-                                            @if ($trx->type === 'transfer')
-                                                {{ $trx->wallet ? $trx->wallet->name : __('Tanpa Dompet') }} ➔ {{ $trx->targetWallet ? $trx->targetWallet->name : __('Tanpa Dompet') }}
-                                            @else
-                                                {{ $trx->wallet ? $trx->wallet->name : __('Tanpa Dompet') }}
-                                            @endif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        @if($trx->type === 'transfer')
-                                            <span class="text-sm text-stone-400 dark:text-stone-500">-</span>
-                                        @elseif($trx->category)
-                                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-md" style="background-color: {{ $trx->category->color }}15; color: {{ $trx->category->color }};">
-                                                {{ $trx->category->name }}
-                                            </span>
-                                        @else
-                                            <span class="text-sm text-stone-400 dark:text-stone-500">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 text-right font-bold {{ $trx->type === 'income' ? 'text-sage-600 dark:text-sage-400' : ($trx->type === 'expense' ? 'text-blush-600 dark:text-blush-400' : 'text-stone-600 dark:text-stone-400') }} whitespace-nowrap">
-                                        {{ $trx->type === 'income' ? '+' : ($trx->type === 'expense' ? '-' : '⇄') }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
-                                    </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <div class="flex items-center justify-center gap-3">
-                                            <!-- Edit button with serialized data -->
-                                            <button onclick="openEditModal({{ json_encode($trx->toModalData()) }})"
-                                               class="text-clay-600 hover:text-clay-800 dark:text-clay-400 dark:hover:text-clay-300 transition-colors"
-                                               title="{{ __('Ubah') }}">
+                </div>
+
+                <div id="filters" x-show="open" x-cloak class="mt-4 grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="type" class="{{ $label }}">{{ __('Tipe') }}</label>
+                        <select name="type" id="type" class="{{ $field }}">
+                            <option value="">{{ __('Semua Tipe') }}</option>
+                            <option value="income" @selected(request('type') === 'income')>{{ __('Pemasukan') }}</option>
+                            <option value="expense" @selected(request('type') === 'expense')>{{ __('Pengeluaran') }}</option>
+                            <option value="transfer" @selected(request('type') === 'transfer')>{{ __('Transfer') }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="wallet_id" class="{{ $label }}">{{ __('Dompet') }}</label>
+                        <select name="wallet_id" id="wallet_id" class="{{ $field }}">
+                            <option value="">{{ __('Semua Dompet') }}</option>
+                            @foreach ($wallets as $wallet)
+                                <option value="{{ $wallet->id }}" @selected(request('wallet_id') == $wallet->id)>{{ $wallet->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="category_id" class="{{ $label }}">{{ __('Kategori') }}</label>
+                        <select name="category_id" id="category_id" class="{{ $field }}">
+                            <option value="">{{ __('Semua Kategori') }}</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>{{ $category->name }} ({{ $category->type === 'income' ? __('Pemasukan') : __('Pengeluaran') }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="start_date" class="{{ $label }}">{{ __('Mulai Tanggal') }}</label>
+                        <input type="date" name="start_date" id="start_date" value="{{ request('start_date') }}" class="{{ $field }}">
+                    </div>
+                    <div>
+                        <label for="end_date" class="{{ $label }}">{{ __('Sampai Tanggal') }}</label>
+                        <input type="date" name="end_date" id="end_date" value="{{ request('end_date') }}" class="{{ $field }}">
+                    </div>
+                </div>
+            </form>
+
+            @if ($transactions->isEmpty())
+                <x-maskot :mood="$isFiltered ? 'cemas' : 'tidur'" class="w-40 h-auto mx-auto mt-14" />
+                <p class="pt-4 pb-16 text-center text-stone-600 dark:text-stone-400">
+                    {{ $isFiltered ? __('Tidak ada transaksi yang cocok dengan filter pencarian.') : __('Belum ada transaksi. Yuk catat pengeluaran pertama!') }}
+                </p>
+            @else
+                <!-- Dikelompokkan per hari, seperti mutasi bank -->
+                @foreach ($transactions->groupBy(fn ($trx) => $trx->date->toDateString()) as $day => $items)
+                    @php $date = $items->first()->date; @endphp
+                    <section class="mt-7">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-4 pb-2 border-b border-stone-300 dark:border-stone-700">
+                            <h2 class="font-bold text-stone-900 dark:text-white">
+                                {{ $date->isToday() ? __('Hari ini') : ($date->isYesterday() ? __('Kemarin') : $date->translatedFormat('l, j F Y')) }}
+                            </h2>
+                            <p class="text-sm tabular-nums text-stone-600 dark:text-stone-400">
+                                @if ($dayTotals[$day]['income'] ?? 0)
+                                    <span class="mr-3">{{ __('Masuk') }} {{ $rupiah($dayTotals[$day]['income']) }}</span>
+                                @endif
+                                @if ($dayTotals[$day]['expense'] ?? 0)
+                                    <span>{{ __('Keluar') }} {{ $rupiah($dayTotals[$day]['expense']) }}</span>
+                                @endif
+                            </p>
+                        </div>
+                        <ul class="divide-y divide-stone-200 dark:divide-stone-800">
+                            @foreach ($items as $trx)
+                                <li class="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-x-4 py-3">
+                                    <x-transaction-summary :trx="$trx" />
+                                    <div class="flex w-full sm:w-auto justify-end gap-1 -mt-7 -mb-2 sm:my-0 -mr-2">
+                                        <button type="button" onclick="openEditModal({{ json_encode($trx->toModalData()) }})"
+                                                class="rounded-lg p-2 text-stone-500 hover:text-clay-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:text-clay-300 dark:hover:bg-stone-800 transition-colors"
+                                                title="{{ __('Ubah') }}" aria-label="{{ __('Ubah') }} {{ $trx->title }}">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
+                                        </button>
+                                        <form action="{{ route('transactions.destroy', $trx) }}" method="POST"
+                                              onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus transaksi ini?')));">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="rounded-lg p-2 text-stone-500 hover:text-blush-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:text-blush-300 dark:hover:bg-stone-800 transition-colors"
+                                                    title="{{ __('Hapus') }}" aria-label="{{ __('Hapus') }} {{ $trx->title }}">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                                 </svg>
                                             </button>
-                                            <form action="{{ route('transactions.destroy', $trx) }}" method="POST"
-                                                  onsubmit="event.preventDefault(); confirmAction(this, @js(__('Apakah Anda yakin ingin menghapus transaksi ini?')));"
-                                                  class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                        class="text-blush-600 hover:text-blush-800 dark:text-blush-400 dark:hover:text-blush-300 transition-colors"
-                                                        title="{{ __('Hapus') }}">
-                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </form>
+                                    </div>
+                                </li>
                             @endforeach
-                        </tbody>
-                    </table>
-                    </div>
-                    @if ($transactions->hasPages())
-                        <div class="px-6 py-4 border-t border-clay-100 dark:border-stone-800/60">
-                            {{ $transactions->links() }}
-                        </div>
-                    @endif
+                        </ul>
+                    </section>
+                @endforeach
+
+                @if ($transactions->hasPages())
+                    <div class="mt-8">{{ $transactions->links() }}</div>
                 @endif
-            </div>
+            @endif
         </div>
     </div>
 
-    <!-- Unified Glassmorphic Pop-up Modal Form -->
+    <!-- Form transaksi -->
     <div id="transactionModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-stone-950/40 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
 
         <!-- Modal Wrapper -->
         <div class="flex min-h-screen items-center justify-center p-4">
-            <div class="relative w-full max-w-lg glass-modal p-6 rounded-2xl transform transition-all scale-95 opacity-0 duration-300 ease-out z-10" id="modalBox">
+            <div class="relative w-full max-w-lg popup p-6 transform transition-all scale-95 opacity-0 duration-300 ease-out z-10" id="modalBox">
 
                 <!-- Close Button -->
                 <button class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 dark:hover:text-white transition-colors" onclick="closeModal()">
@@ -329,7 +218,7 @@
 
                         <!-- Dynamic inline Category Creation Form (Collapsible) -->
                         <div id="inlineCategoryForm" class="hidden mt-3 p-4 rounded-xl border border-clay-200/60 dark:border-stone-700/60 bg-clay-500/5 space-y-3 transition-all duration-300">
-                            <h4 class="text-xs font-extrabold text-stone-800 dark:text-stone-200 uppercase tracking-wider">{{ __('Buat Kategori Kustom 🎨') }}</h4>
+                            <h4 class="text-xs font-extrabold text-stone-800 dark:text-stone-200">{{ __('Buat Kategori Kustom') }}</h4>
                             
                             <div>
                                 <label for="new_cat_name" class="block text-[11px] font-bold text-stone-500 dark:text-stone-400 mb-1">{{ __('Nama Kategori') }}</label>
@@ -341,18 +230,18 @@
                                 <label class="block text-[11px] font-bold text-stone-500 dark:text-stone-400 mb-1.5">{{ __('Pilih Warna') }}</label>
                                 <div class="grid grid-cols-6 gap-1.5">
                                     @php
-                                        $palette = ['#EF4444', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#6B7280'];
+                                        $palette = ['#CC6B45', '#C85B6D', '#D19A3F', '#7F9457', '#4F7C82', '#8A7F76'];
                                     @endphp
                                     @foreach($palette as $color)
                                         <button type="button" onclick="selectPresetColorInline('{{ $color }}')"
-                                                class="preset-inline-btn w-6 h-6 rounded-full border-2 border-transparent transition-transform hover:scale-110 shadow-sm focus:outline-none"
+                                                class="preset-inline-btn w-6 h-6 rounded-full border-2 border-transparent transition-transform hover:scale-110 focus:outline-none"
                                                 style="background-color: {{ $color }};" data-color="{{ $color }}"></button>
                                     @endforeach
                                 </div>
                                 <div class="flex items-center gap-2 mt-2">
                                     <input type="color" id="new_cat_color_picker" oninput="syncInlineColorPicker(this.value)"
                                            class="w-8 h-8 border-0 p-0 cursor-pointer rounded bg-transparent">
-                                    <input type="text" id="new_cat_color_input" value="#EF4444" placeholder="#EF4444"
+                                    <input type="text" id="new_cat_color_input" value="#CC6B45" placeholder="#CC6B45"
                                            class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-xs py-1 px-2.5 flex-1">
                                 </div>
                             </div>
@@ -363,7 +252,7 @@
                                     {{ __('Batal') }}
                                 </button>
                                 <button type="button" onclick="submitInlineCategory()"
-                                        class="rounded-full bg-clay-500 hover:bg-clay-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors glow-clay">
+                                        class="rounded-full bg-clay-600 hover:bg-clay-700 px-3.5 py-1.5 text-xs font-bold text-white transition-colors">
                                     {{ __('Simpan') }}
                                 </button>
                             </div>
@@ -409,7 +298,7 @@
                             {{ __('Batal') }}
                         </button>
                         <button type="submit"
-                                class="rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 shadow-sm transition-colors glow-clay">
+                                class="rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white hover:bg-clay-700 transition-colors">
                             {{ __('Simpan') }}
                         </button>
                     </div>
@@ -425,7 +314,7 @@
 
         <!-- Modal Wrapper -->
         <div class="flex min-h-screen items-center justify-center p-4">
-            <div class="relative w-full max-w-md glass-modal p-6 rounded-2xl transform transition-all scale-95 opacity-0 duration-300 ease-out z-10" id="importModalBox">
+            <div class="relative w-full max-w-md popup p-6 transform transition-all scale-95 opacity-0 duration-300 ease-out z-10" id="importModalBox">
 
                 <!-- Close Button -->
                 <button class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 dark:hover:text-white transition-colors" onclick="closeImportModal()">
@@ -455,7 +344,7 @@
                             {{ __('Batal') }}
                         </button>
                         <button type="submit"
-                                class="rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 shadow-sm transition-colors glow-clay">
+                                class="rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white hover:bg-clay-700 transition-colors">
                             {{ __('Mulai Import') }}
                         </button>
                     </div>
@@ -650,7 +539,7 @@
             const form = document.getElementById('inlineCategoryForm');
             form.classList.toggle('hidden');
             if (!form.classList.contains('hidden')) {
-                selectPresetColorInline('#EF4444');
+                selectPresetColorInline('#CC6B45');
                 document.getElementById('new_cat_name').focus();
             }
         }

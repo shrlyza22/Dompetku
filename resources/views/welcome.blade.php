@@ -30,33 +30,14 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
 
-        <style>
-            body { font-family: 'Plus Jakarta Sans', sans-serif; }
-            .glass-card {
-                background: rgba(255, 253, 249, 0.65);
-                backdrop-filter: blur(14px);
-                -webkit-backdrop-filter: blur(14px);
-                border: 2px solid rgba(204, 107, 69, 0.12);
-            }
-            .dark .glass-card {
-                background: rgba(41, 31, 26, 0.6);
-                border: 2px solid rgba(237, 173, 143, 0.08);
-            }
-            @keyframes float {
-                0% { transform: translateY(0px) rotate(0deg); }
-                50% { transform: translateY(-12px) rotate(2deg); }
-                100% { transform: translateY(0px) rotate(0deg); }
-            }
-            .float-animation { animation: float 6s ease-in-out infinite; }
-        </style>
     </head>
     <body class="antialiased text-stone-800 dark:text-stone-100">
-        <div class="min-h-screen bg-gradient-to-br from-sand-50 via-blush-50/50 to-clay-50/40 dark:from-stone-950 dark:via-stone-900 dark:to-stone-950 transition-colors duration-300">
+        <div class="min-h-screen bg-sand-50 dark:bg-stone-950 transition-colors duration-300">
 
             <!-- Top bar -->
             <header class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
                 <a href="/" class="flex items-center gap-2">
-                    <span class="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-clay-400 to-blush-400 text-white shadow-sm">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-2xl bg-clay-600 text-white">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h11A2.5 2.5 0 0119 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 16.5v-9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"/>
@@ -71,7 +52,7 @@
                     @if (Route::has('login'))
                         @auth
                             <a href="{{ url('/dashboard') }}"
-                               class="rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 transition shadow-sm">
+                               class="rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white hover:bg-clay-700 transition">
                                 Dashboard
                             </a>
                         @else
@@ -82,7 +63,7 @@
                             @if (Route::has('register'))
                                 {{-- Di HP cukup tombol "Mulai Sekarang" di bawahnya --}}
                                 <a href="{{ route('register') }}"
-                                   class="hidden sm:inline-block rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 transition shadow-sm">
+                                   class="hidden sm:inline-block rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white hover:bg-clay-700 transition">
                                     {{ __('Daftar Gratis') }}
                                 </a>
                             @endif
@@ -92,96 +73,129 @@
             </header>
 
             <!-- Hero -->
-            <main class="max-w-6xl mx-auto px-6 pt-10 pb-20">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div class="text-center lg:text-left">
-                        <span class="inline-block text-xs font-extrabold uppercase tracking-widest text-clay-600 dark:text-clay-300 bg-clay-500/10 px-3.5 py-1.5 rounded-xl mb-4">#AturDuitBiarGaBoncos 💸</span>
-                        <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight text-stone-900 dark:text-white">
-                            {{ __('Atur duitmu,') }}<br class="hidden lg:block"> {{ __('tetap') }} <span class="text-clay-500">aesthetic</span>.
-                        </h1>
-                        <p class="mt-5 text-stone-500 dark:text-stone-400 max-w-md mx-auto lg:mx-0">
-                            {{ __('Catat pemasukan, pengeluaran, dan dompetmu dalam satu tempat yang enak dilihat. Bebas ribet, bebas boncos.') }}
-                        </p>
-                        <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
-                            @auth
-                                <a href="{{ url('/dashboard') }}" class="w-full sm:w-auto rounded-full bg-clay-500 px-6 py-3 text-sm font-bold text-white hover:bg-clay-600 transition shadow-md text-center">
-                                    {{ __('Buka Dashboard') }} →
-                                </a>
-                            @else
-                                <a href="{{ route('register') }}" class="w-full sm:w-auto rounded-full bg-clay-500 px-6 py-3 text-sm font-bold text-white hover:bg-clay-600 transition shadow-md text-center">
-                                    {{ __('Mulai Sekarang') }} →
-                                </a>
-                                <form method="POST" action="{{ route('demo.start') }}" class="w-full sm:w-auto" onsubmit="this.querySelector('button').disabled = true">
-                                    @csrf
-                                    <button type="submit" class="w-full rounded-full border border-clay-200 dark:border-stone-700 px-6 py-3 text-sm font-bold text-stone-700 dark:text-stone-300 hover:bg-clay-50 dark:hover:bg-stone-800 transition text-center disabled:opacity-60">
-                                        {{ __('Coba demo') }}
-                                    </button>
-                                </form>
-                            @endauth
-                        </div>
-                        @guest
-                            <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">{{ __('Demo langsung terbuka dengan data contoh, tanpa daftar.') }}</p>
-                        @endguest
-                        @error('email')
-                            <p class="mt-3 text-sm font-semibold text-blush-600 dark:text-blush-400">{{ $message }}</p>
-                        @enderror
+            <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20">
+                <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-x-8">
+                <div class="max-w-2xl">
+                    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.1] text-stone-900 dark:text-white">
+                        {{ __('Atur duitmu,') }} {{ __('tetap') }} aesthetic.
+                    </h1>
+                    <p class="mt-5 text-lg text-stone-700 dark:text-stone-300">
+                        {{ __('Catat pemasukan, pengeluaran, dan dompetmu dalam satu tempat yang enak dilihat. Bebas ribet, bebas boncos.') }}
+                    </p>
+                    <div class="mt-7 flex flex-wrap items-center gap-3">
+                        @auth
+                            <a href="{{ url('/dashboard') }}" class="btn-main px-6 py-3">{{ __('Buka Dashboard') }}</a>
+                        @else
+                            <a href="{{ route('register') }}" class="btn-main px-6 py-3">{{ __('Mulai Sekarang') }}</a>
+                            <form method="POST" action="{{ route('demo.start') }}" onsubmit="this.querySelector('button').disabled = true">
+                                @csrf
+                                <button type="submit" class="btn-quiet px-6 py-3">{{ __('Coba demo') }}</button>
+                            </form>
+                        @endauth
                     </div>
-
-                    <!-- Decorative illustration -->
-                    <div class="relative w-full max-w-sm mx-auto float-animation">
-                        <svg viewBox="0 0 300 300" class="w-full h-auto">
-                            <defs>
-                                <linearGradient id="heroBlobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#F5CDBC" />
-                                    <stop offset="100%" stop-color="#D2D9BA" />
-                                </linearGradient>
-                            </defs>
-                            <path fill="url(#heroBlobGrad)" opacity="0.9" d="M63.4,-71.3C79.9,-59.5,89.9,-38.2,91.7,-17.2C93.5,3.9,87.2,24.6,74.9,41.1C62.6,57.6,44.3,69.9,24.2,75.5C4.1,81.1,-17.9,80.1,-36.9,71.9C-55.9,63.7,-71.9,48.4,-79.6,29.6C-87.3,10.8,-86.7,-11.5,-77.9,-29.3C-69.1,-47.1,-52.1,-60.4,-34.2,-71.5C-16.3,-82.6,2.5,-91.5,21.6,-89.5C40.7,-87.5,46.9,-83.1,63.4,-71.3Z" transform="translate(150 150)" />
-                            <g transform="translate(85 105)">
-                                <rect x="0" y="20" width="130" height="90" rx="18" fill="#FFFDF9" stroke="#CC6B45" stroke-width="4"/>
-                                <path d="M0 50 H130" stroke="#CC6B45" stroke-width="4"/>
-                                <circle cx="100" cy="78" r="12" fill="#CC6B45"/>
-                                <path d="M14 20 L34 -10 H96 L116 20" fill="none" stroke="#CC6B45" stroke-width="4" stroke-linejoin="round"/>
-                            </g>
-                            <circle cx="230" cy="90" r="10" fill="#9AAC70" opacity="0.9"/>
-                            <circle cx="245" cy="200" r="7" fill="#DC7A8A" opacity="0.9"/>
-                            <circle cx="55" cy="230" r="8" fill="#E08863" opacity="0.9"/>
-                        </svg>
-                    </div>
+                    @guest
+                        <p class="mt-3 text-sm text-stone-600 dark:text-stone-400">{{ __('Demo langsung terbuka dengan data contoh, tanpa daftar.') }}</p>
+                    @endguest
+                    @error('email')
+                        <p class="mt-3 text-sm font-semibold text-blush-600 dark:text-blush-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                {{-- Kakinya menapak di bingkai tangkapan layar --}}
+                <x-maskot class="relative z-10 self-end shrink-0 w-36 lg:w-72 h-auto mt-2 -mb-[57px] lg:-mb-[67px] lg:mr-10" />
                 </div>
 
-                <!-- Feature highlights -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-20">
-                    <div class="glass-card rounded-3xl p-6 shadow-sm">
-                        <div class="w-11 h-11 rounded-2xl bg-sage-500/10 text-sage-600 dark:text-sage-400 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M9 8h6M5 21V5a2 2 0 012-2h6l6 6v12a2 2 0 01-2 2H7a2 2 0 01-2-2z"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Catat Transaksi') }}</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Simpan tiap pemasukan dan pengeluaran, lengkap dengan kategori dan catatan.') }}</p>
-                    </div>
-                    <div class="glass-card rounded-3xl p-6 shadow-sm">
-                        <div class="w-11 h-11 rounded-2xl bg-clay-500/10 text-clay-600 dark:text-clay-400 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h11A2.5 2.5 0 0119 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 16.5v-9z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Kelola Dompet') }}</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Pisahkan tabungan, jajan harian, dan e-wallet biar ga kecampur.') }}</p>
-                    </div>
-                    <div class="glass-card rounded-3xl p-6 shadow-sm">
-                        <div class="w-11 h-11 rounded-2xl bg-blush-500/10 text-blush-600 dark:text-blush-400 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Lihat Insight') }}</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Grafik arus kas dan rincian kategori biar makin ngerti kemana perginya duit.') }}</p>
-                    </div>
+                <!-- Tangkapan layar asli dari akun demo. loading="lazy" supaya gambar tema lain tidak ikut diunduh -->
+                <div class="mt-12 max-w-xs sm:max-w-none mx-auto overflow-hidden rounded-2xl border border-stone-300 dark:border-stone-700">
+                    @foreach (['terang' => 'dark:hidden', 'gelap' => 'hidden dark:block'] as $theme => $visibility)
+                        <picture class="{{ $visibility }}">
+                            <source media="(max-width: 639px)" srcset="{{ asset("images/dashboard-hp-$theme.webp") }}" width="750" height="1400">
+                            <img src="{{ asset("images/dashboard-$theme.webp") }}" width="1600" height="1200" loading="lazy"
+                                 alt="{{ __('Dashboard Dompetku dengan saldo, sisa anggaran, dan pengeluaran per kategori') }}" class="block w-full h-auto">
+                        </picture>
+                    @endforeach
                 </div>
+
+                <!-- Potongan tampilan asli, memakai komponen yang sama dengan aplikasinya -->
+                @php
+                    $category = fn ($name, $color) => new \App\Models\Category(['name' => __($name), 'color' => $color]);
+                    $wallet = fn ($name) => new \App\Models\Wallet(['name' => $name]);
+                    $sample = fn ($type, $title, $amount, $category, $from, $to = null) => (new \App\Models\Transaction(['type' => $type, 'title' => __($title), 'amount' => $amount, 'date' => today()]))
+                        ->setRelation('category', $category)->setRelation('wallet', $from)->setRelation('targetWallet', $to);
+                    $samples = [
+                        $sample('expense', 'Nasi padang', 24000, $category('Makanan & Minuman', '#CC6B45'), $wallet('GoPay')),
+                        $sample('expense', 'Ojek online', 15000, $category('Transportasi', '#4F7C82'), $wallet('GoPay')),
+                        $sample('transfer', 'Top up GoPay', 200000, null, $wallet('BCA'), $wallet('GoPay')),
+                        $sample('income', 'Proyek freelance', 850000, $category('Bonus', '#D19A3F'), $wallet('BCA')),
+                    ];
+                    $bars = collect([
+                        ['name' => __('Makanan & Minuman'), 'total' => 742000, 'color' => '#CC6B45'],
+                        ['name' => __('Belanja'), 'total' => 615000, 'color' => '#C85B6D'],
+                        ['name' => __('Transportasi'), 'total' => 189000, 'color' => '#4F7C82'],
+                        ['name' => __('Hiburan'), 'total' => 54000, 'color' => '#7F9457'],
+                    ]);
+                @endphp
+
+                <div class="mt-20 space-y-16">
+                    <section class="grid grid-cols-1 lg:grid-cols-5 gap-x-12 gap-y-5 items-start">
+                        <div class="lg:col-span-2">
+                            <h2 class="text-2xl font-bold text-stone-900 dark:text-white">{{ __('Catat Transaksi') }}</h2>
+                            <p class="mt-2 text-stone-700 dark:text-stone-300">{{ __('Simpan tiap pemasukan dan pengeluaran, lengkap dengan kategori dan catatan.') }}</p>
+                        </div>
+                        <div class="lg:col-span-3 panel px-5 py-4">
+                            <div class="flex items-baseline justify-between gap-4 pb-2 border-b border-stone-300 dark:border-stone-700">
+                                <p class="font-bold text-stone-900 dark:text-white">{{ __('Hari ini') }}</p>
+                                <p class="text-sm tabular-nums text-stone-600 dark:text-stone-400">{{ __('Keluar') }} Rp 39.000</p>
+                            </div>
+                            <ul class="divide-y divide-stone-200 dark:divide-stone-800">
+                                @foreach ($samples as $trx)
+                                    <li class="flex items-center justify-between gap-4 py-3"><x-transaction-summary :trx="$trx" /></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="grid grid-cols-1 lg:grid-cols-5 gap-x-12 gap-y-5 items-start">
+                        <div class="lg:col-span-2">
+                            <h2 class="text-2xl font-bold text-stone-900 dark:text-white">{{ __('Lihat Insight') }}</h2>
+                            <p class="mt-2 text-stone-700 dark:text-stone-300">{{ __('Grafik arus kas dan rincian kategori biar makin ngerti kemana perginya duit.') }}</p>
+                        </div>
+                        <div class="lg:col-span-3 panel p-5">
+                            <p class="font-bold text-stone-900 dark:text-white">{{ __('Paling boncos di mana?') }}</p>
+                            <x-category-bars :items="$bars" class="mt-4" />
+                        </div>
+                    </section>
+
+                    <section class="grid grid-cols-1 lg:grid-cols-5 gap-x-12 gap-y-5 items-start">
+                        <div class="lg:col-span-2">
+                            <h2 class="text-2xl font-bold text-stone-900 dark:text-white">{{ __('Kelola Dompet') }}</h2>
+                            <p class="mt-2 text-stone-700 dark:text-stone-300">{{ __('Pisahkan tabungan, jajan harian, dan e-wallet biar ga kecampur.') }}</p>
+                        </div>
+                        <ul class="lg:col-span-3 panel px-5 py-1 divide-y divide-stone-200 dark:divide-stone-800">
+                            @foreach (['BCA' => 8240000, 'GoPay' => 312000, __('Tunai') => 185000] as $name => $balance)
+                                <li class="flex items-baseline justify-between gap-4 py-3.5">
+                                    <span class="font-semibold text-stone-900 dark:text-white">{{ $name }}</span>
+                                    <span class="font-bold tabular-nums whitespace-nowrap text-stone-900 dark:text-white">Rp {{ number_format($balance, 0, ',', '.') }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+
+                    <section class="grid grid-cols-1 lg:grid-cols-5 gap-x-12 gap-y-5 items-start">
+                        <div class="lg:col-span-2">
+                            <h2 class="text-2xl font-bold text-stone-900 dark:text-white">{{ __('Kenalan sama Kocek') }}</h2>
+                            <p class="mt-2 text-stone-700 dark:text-stone-300">{{ __('Dia tinggal di dashboard kamu. Pasang limit anggaran bulanan, dan ekspresinya berubah mengikuti sisa anggaranmu.') }}</p>
+                        </div>
+                        <ul class="lg:col-span-3 grid grid-cols-3 gap-3 sm:gap-6">
+                            @foreach (['senang' => __('Masih aman'), 'cemas' => __('Mendekati limit'), 'boncos' => __('Boncos')] as $mood => $caption)
+                                <li class="text-center">
+                                    <x-maskot :mood="$mood" class="w-full h-auto" />
+                                    <p class="mt-2 text-sm font-semibold text-stone-800 dark:text-stone-200">{{ $caption }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                </div>
+                <p class="mt-6 text-sm text-stone-600 dark:text-stone-400">{{ __('Semua angka di halaman ini adalah data contoh.') }}</p>
             </main>
 
             <footer class="text-center text-xs text-stone-400 dark:text-stone-500 pb-8">

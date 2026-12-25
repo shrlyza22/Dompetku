@@ -51,7 +51,7 @@ class DemoAccount
     private static function seedTransactions(User $user): void
     {
         $categories = $user->categories()->pluck('id', 'name');
-        $categories['Kopi'] = $user->categories()->create(['name' => 'Kopi', 'type' => 'expense', 'color' => '#8B452C'])->id;
+        $categories['Kopi'] = $user->categories()->create(['name' => 'Kopi', 'type' => 'expense', 'color' => '#A0705A'])->id;
         $wallets = collect(['BCA', 'GoPay', 'Tunai'])->mapWithKeys(fn ($name) => [$name => $user->wallets()->create(['name' => $name])->id]);
 
         $today = CarbonImmutable::today();
