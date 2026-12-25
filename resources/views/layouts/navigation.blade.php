@@ -17,7 +17,7 @@
                 </a>
 
                 <!-- Navigation Links -->
-                <div class="hidden sm:flex sm:items-center sm:ms-8 space-x-1">
+                <div class="hidden lg:flex lg:items-center lg:ms-8 space-x-1">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
@@ -27,11 +27,14 @@
                     <x-nav-link :href="route('wallets.index')" :active="request()->routeIs('wallets.*')">
                         {{ __('Dompet') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                        {{ __('Categories') }}
+                    </x-nav-link>
                 </div>
             </div>
 
             <!-- RIGHT: Language + Theme + Profile -->
-            <div class="hidden sm:flex sm:items-center gap-2">
+            <div class="hidden lg:flex lg:items-center gap-2">
 
                 <!-- Language Selector -->
                 <x-dropdown align="right" width="36">
@@ -93,7 +96,7 @@
             </div>
 
             <!-- Hamburger (Mobile) -->
-            <div class="-me-2 flex items-center gap-2 sm:hidden">
+            <div class="-me-2 flex items-center gap-2 lg:hidden">
                 <!-- Mobile Language Selector -->
                 <x-dropdown align="right" width="36">
                     <x-slot name="trigger">
@@ -125,7 +128,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl border-t border-clay-100/80 dark:border-stone-800/60">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl border-t border-clay-100/80 dark:border-stone-800/60">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
@@ -135,6 +138,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('wallets.index')" :active="request()->routeIs('wallets.*')">
                 {{ __('Dompet') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                {{ __('Categories') }}
             </x-responsive-nav-link>
         </div>
 

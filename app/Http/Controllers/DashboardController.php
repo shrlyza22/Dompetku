@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PeriodReport;
+use App\Services\Telegram\TelegramClient;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -11,24 +13,20 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         
-        $month = $request->input('month', Carbon::now()->month);
-        $year = $request->input('year', Carbon::now()->year);
+        // Nilai yang tidak masuk akal di URL diganti dengan bulan atau tahun ini
+        $number = fn (string $key, int $min, int $max) => filter_var($request->query($key), FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+        $month = $number('month', 1, 12) ?: Carbon::now()->month;
+        $year = $number('year', 2000, 2100) ?: Carbon::now()->year;
         $date = Carbon::createFromDate($year, $month, 1);
 
         $startOfMonth = $date->copy()->startOfMonth();
         $endOfMonth = $date->copy()->endOfMonth();
 
-        // Total Pemasukan bulan terpilh
-        $totalIncome = $user->transactions()
-            ->where('type', 'income')
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->sum('amount');
-
-        // Total Pengeluaran bulan terpilih
-        $totalExpense = $user->transactions()
-            ->where('type', 'expense')
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->sum('amount');
+        // Ringkasan bulan terpilih
+        $report = PeriodReport::for($user, $startOfMonth, $endOfMonth);
+        $totalIncome = $report->income;
+        $totalExpense = $report->expense;
+        $expenseByCategory = $report->expenseByCategory;
 
         // Saldo bersih (seluruh waktu) untuk mencerminkan total uang riil yang dimiliki
         $allTimeIncome = $user->transactions()->where('type', 'income')->sum('amount');
@@ -37,27 +35,11 @@ class DashboardController extends Controller
 
         // 5 Transaksi terbaru (Eager load category & wallet untuk cegah N+1)
         $recentTransactions = $user->transactions()
-            ->with(['category', 'wallet'])
+            ->with(['category', 'wallet', 'targetWallet'])
             ->latest('date')
             ->latest('id')
             ->take(5)
             ->get();
-
-        // Rincian Pengeluaran berdasarkan Kategori (bulan terpilh)
-        $expenseByCategory = $user->transactions()
-            ->where('type', 'expense')
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->selectRaw('category_id, sum(amount) as total')
-            ->groupBy('category_id')
-            ->with('category')
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'name'  => $item->category ? $item->category->name : 'Tanpa Kategori',
-                    'total' => (float) $item->total,
-                    'color' => $item->category ? $item->category->color : '#6B7280',
-                ];
-            });
 
         $availableYears = range(Carbon::now()->year - 4, Carbon::now()->year + 1);
         $availableMonths = [
@@ -66,7 +48,18 @@ class DashboardController extends Controller
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
         ];
 
+        // Laporan bulan terpilih untuk dibagikan
+        $telegramConfigured = TelegramClient::configured();
+        $reportPdfUrl = route('transactions.export.pdf', [
+            'start_date' => $startOfMonth->toDateString(),
+            'end_date'   => $endOfMonth->toDateString(),
+        ]);
+        $reportPdfName = 'laporan-dompetku-' . $date->format('Y-m') . '.pdf';
+
         return view('dashboard', compact(
+            'telegramConfigured',
+            'reportPdfUrl',
+            'reportPdfName',
             'totalIncome', 
             'totalExpense', 
             'netBalance', 

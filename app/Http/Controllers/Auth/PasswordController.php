@@ -16,13 +16,15 @@ class PasswordController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
+            // User Google yang belum punya password langsung membuat yang baru
+            'current_password' => $request->user()->has_password ? ['required', 'current_password'] : ['exclude'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $request->user()->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'has_password' => true,
+        ])->save();
 
         return back()->with('status', 'password-updated');
     }

@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Gradien halaman setengah transparan, jadi perlu warna dasar yang pasti */
+@layer base {
+    html { background-color: #fff; }
+    html.dark { background-color: #0c0a09; }
+}

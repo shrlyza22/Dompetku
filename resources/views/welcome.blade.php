@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'Dompetku') }} — Atur Duitmu, Tetap Aesthetic</title>
+        <title>{{ config('app.name', 'Dompetku') }} — {{ __('Atur Duitmu, Tetap Aesthetic') }}</title>
+        <x-head-meta :title="'Dompetku — ' . __('Atur Duitmu, Tetap Aesthetic')" />
 
         <!-- Apply dark mode class before first paint to avoid flash / mismatched theming -->
         <script>
@@ -64,7 +65,8 @@
                     <span class="font-extrabold text-lg tracking-tight">Dompetku</span>
                 </a>
 
-                <nav class="flex items-center gap-3">
+                <nav class="flex items-center gap-1.5 sm:gap-3">
+                    <x-lang-switch />
                     <x-theme-toggle />
                     @if (Route::has('login'))
                         @auth
@@ -75,12 +77,13 @@
                         @else
                             <a href="{{ route('login') }}"
                                class="rounded-full px-4 py-2 text-sm font-semibold text-stone-600 dark:text-stone-300 hover:bg-clay-50 dark:hover:bg-stone-800 transition">
-                                Masuk
+                                {{ __('Log in') }}
                             </a>
                             @if (Route::has('register'))
+                                {{-- Di HP cukup tombol "Mulai Sekarang" di bawahnya --}}
                                 <a href="{{ route('register') }}"
-                                   class="rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 transition shadow-sm">
-                                    Daftar Gratis
+                                   class="hidden sm:inline-block rounded-full bg-clay-500 px-5 py-2 text-sm font-bold text-white hover:bg-clay-600 transition shadow-sm">
+                                    {{ __('Daftar Gratis') }}
                                 </a>
                             @endif
                         @endauth
@@ -94,25 +97,34 @@
                     <div class="text-center lg:text-left">
                         <span class="inline-block text-xs font-extrabold uppercase tracking-widest text-clay-600 dark:text-clay-300 bg-clay-500/10 px-3.5 py-1.5 rounded-xl mb-4">#AturDuitBiarGaBoncos 💸</span>
                         <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight text-stone-900 dark:text-white">
-                            Atur duitmu,<br class="hidden lg:block"> tetap <span class="text-clay-500">aesthetic</span>.
+                            {{ __('Atur duitmu,') }}<br class="hidden lg:block"> {{ __('tetap') }} <span class="text-clay-500">aesthetic</span>.
                         </h1>
                         <p class="mt-5 text-stone-500 dark:text-stone-400 max-w-md mx-auto lg:mx-0">
-                            Catat pemasukan, pengeluaran, dan dompetmu dalam satu tempat yang enak dilihat. Bebas ribet, bebas boncos.
+                            {{ __('Catat pemasukan, pengeluaran, dan dompetmu dalam satu tempat yang enak dilihat. Bebas ribet, bebas boncos.') }}
                         </p>
                         <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
                             @auth
                                 <a href="{{ url('/dashboard') }}" class="w-full sm:w-auto rounded-full bg-clay-500 px-6 py-3 text-sm font-bold text-white hover:bg-clay-600 transition shadow-md text-center">
-                                    Buka Dashboard →
+                                    {{ __('Buka Dashboard') }} →
                                 </a>
                             @else
                                 <a href="{{ route('register') }}" class="w-full sm:w-auto rounded-full bg-clay-500 px-6 py-3 text-sm font-bold text-white hover:bg-clay-600 transition shadow-md text-center">
-                                    Mulai Sekarang →
+                                    {{ __('Mulai Sekarang') }} →
                                 </a>
-                                <a href="{{ route('login') }}" class="w-full sm:w-auto rounded-full border border-clay-200 dark:border-stone-700 px-6 py-3 text-sm font-bold text-stone-700 dark:text-stone-300 hover:bg-clay-50 dark:hover:bg-stone-800 transition text-center">
-                                    Masuk
-                                </a>
+                                <form method="POST" action="{{ route('demo.start') }}" class="w-full sm:w-auto" onsubmit="this.querySelector('button').disabled = true">
+                                    @csrf
+                                    <button type="submit" class="w-full rounded-full border border-clay-200 dark:border-stone-700 px-6 py-3 text-sm font-bold text-stone-700 dark:text-stone-300 hover:bg-clay-50 dark:hover:bg-stone-800 transition text-center disabled:opacity-60">
+                                        {{ __('Coba demo') }}
+                                    </button>
+                                </form>
                             @endauth
                         </div>
+                        @guest
+                            <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">{{ __('Demo langsung terbuka dengan data contoh, tanpa daftar.') }}</p>
+                        @endguest
+                        @error('email')
+                            <p class="mt-3 text-sm font-semibold text-blush-600 dark:text-blush-400">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Decorative illustration -->
@@ -146,8 +158,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M9 8h6M5 21V5a2 2 0 012-2h6l6 6v12a2 2 0 01-2 2H7a2 2 0 01-2-2z"/>
                             </svg>
                         </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">Catat Transaksi</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">Simpan tiap pemasukan dan pengeluaran, lengkap dengan kategori dan catatan.</p>
+                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Catat Transaksi') }}</h3>
+                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Simpan tiap pemasukan dan pengeluaran, lengkap dengan kategori dan catatan.') }}</p>
                     </div>
                     <div class="glass-card rounded-3xl p-6 shadow-sm">
                         <div class="w-11 h-11 rounded-2xl bg-clay-500/10 text-clay-600 dark:text-clay-400 flex items-center justify-center mb-4">
@@ -156,8 +168,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"/>
                             </svg>
                         </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">Kelola Dompet</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">Pisahkan tabungan, jajan harian, dan e-wallet biar ga kecampur.</p>
+                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Kelola Dompet') }}</h3>
+                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Pisahkan tabungan, jajan harian, dan e-wallet biar ga kecampur.') }}</p>
                     </div>
                     <div class="glass-card rounded-3xl p-6 shadow-sm">
                         <div class="w-11 h-11 rounded-2xl bg-blush-500/10 text-blush-600 dark:text-blush-400 flex items-center justify-center mb-4">
@@ -166,14 +178,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/>
                             </svg>
                         </div>
-                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">Lihat Insight</h3>
-                        <p class="text-sm text-stone-500 dark:text-stone-400">Grafik arus kas dan rincian kategori biar makin ngerti kemana perginya duit.</p>
+                        <h3 class="font-extrabold text-stone-900 dark:text-white mb-1">{{ __('Lihat Insight') }}</h3>
+                        <p class="text-sm text-stone-500 dark:text-stone-400">{{ __('Grafik arus kas dan rincian kategori biar makin ngerti kemana perginya duit.') }}</p>
                     </div>
                 </div>
             </main>
 
             <footer class="text-center text-xs text-stone-400 dark:text-stone-500 pb-8">
-                &copy; {{ date('Y') }} Dompetku. Dibuat dengan Laravel.
+                &copy; {{ date('Y') }} Dompetku. {{ __('Dibuat dengan Laravel.') }}
             </footer>
         </div>
     </body>

@@ -48,7 +48,7 @@
                             @csrf
                             <div>
                                 <label for="name" class="block text-sm font-semibold text-stone-700 dark:text-stone-300">{{ __('Nama Dompet') }}</label>
-                                <input type="text" name="name" id="name" required placeholder="misal: Tunai / BCA / GoPay"
+                                <input type="text" name="name" id="name" required placeholder="{{ __('misal: Tunai / BCA / GoPay') }}"
                                        class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm text-sm">
                                 @error('name') <p class="mt-1 text-sm text-blush-500 font-semibold">{{ $message }}</p> @enderror
                             </div>
@@ -96,7 +96,7 @@
                     <div class="glass-card p-6 rounded-2xl shadow-sm">
                         <h3 class="text-md font-bold text-stone-800 dark:text-stone-200 mb-4">{{ __('Daftar Dompet Anda') }}</h3>
 
-                        @if ($wallets->isEmpty())
+                        @if ($wallets->isEmpty() && $unassigned['count'] === 0)
                             <div class="text-center py-10 text-stone-400 dark:text-stone-500">
                                 <svg class="w-12 h-12 mx-auto mb-2 text-stone-300 dark:text-stone-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -105,7 +105,7 @@
                                 <p class="text-sm">{{ __('Belum ada dompet terdaftar. Tambah dompet baru untuk mengkategorikan uang Anda!') }}</p>
                             </div>
                         @else
-                            <div class="overflow-hidden border border-clay-100 dark:border-stone-800/60 rounded-xl">
+                            <div class="overflow-x-auto border border-clay-100 dark:border-stone-800/60 rounded-xl">
                                 <table class="w-full text-left text-sm">
                                     <thead class="bg-clay-500/5 text-stone-600 dark:text-stone-300 border-b border-clay-100 dark:border-stone-800/60">
                                         <tr>
@@ -120,21 +120,45 @@
                                             @php
                                                 $balance = ($wallet->total_income ?? 0) + ($wallet->total_transfer_in ?? 0) - ($wallet->total_expense ?? 0) - ($wallet->total_transfer_out ?? 0);
                                             @endphp
-                                            <tr class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors">
-                                                <td class="px-6 py-4 font-semibold text-stone-900 dark:text-white">{{ $wallet->name }}</td>
-                                                <td class="px-6 py-4 text-right font-extrabold {{ $balance >= 0 ? 'text-sage-600 dark:text-sage-400' : 'text-blush-600 dark:text-blush-400' }}">
+                                            @php $isFailedEdit = $errors->has('wallet_name') && old('editing_id') == $wallet->id; @endphp
+                                            <tr x-data="{ editing: {{ $isFailedEdit ? 'true' : 'false' }} }" class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors">
+                                                <td class="px-6 py-4 font-semibold text-stone-900 dark:text-white">
+                                                    <span x-show="! editing">{{ $wallet->name }}</span>
+                                                    <form x-show="editing" @if (! $isFailedEdit) style="display: none" @endif method="POST" action="{{ route('wallets.update', $wallet) }}" class="space-y-2 min-w-[11rem]">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <input type="hidden" name="editing_id" value="{{ $wallet->id }}">
+                                                        <input type="text" name="wallet_name" x-ref="name" required maxlength="255" aria-label="{{ __('Nama Dompet') }}"
+                                                               value="{{ $isFailedEdit ? old('wallet_name') : $wallet->name }}" @keydown.escape="editing = false"
+                                                               class="block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 shadow-sm text-sm">
+                                                        @if ($isFailedEdit)
+                                                            <p class="text-sm text-blush-500 font-semibold">{{ $errors->first('wallet_name') }}</p>
+                                                        @endif
+                                                        <div class="flex gap-2">
+                                                            <button type="submit" class="rounded-full bg-clay-500 hover:bg-clay-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors">{{ __('Simpan') }}</button>
+                                                            <button type="button" @click="editing = false" class="rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 px-3 py-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 transition-colors">{{ __('Batal') }}</button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td class="px-6 py-4 text-right whitespace-nowrap font-extrabold {{ $balance >= 0 ? 'text-sage-600 dark:text-sage-400' : 'text-blush-600 dark:text-blush-400' }}">
                                                     Rp {{ number_format($balance, 0, ',', '.') }}
                                                 </td>
                                                 <td class="px-6 py-4 text-center font-medium">{{ $wallet->transactions_count }}</td>
-                                                <td class="px-6 py-4 text-center">
+                                                <td class="px-6 py-4 text-center whitespace-nowrap">
+                                                    <button type="button" @click="editing = true; setTimeout(() => { $refs.name.focus(); $refs.name.select(); }, 50)" title="{{ __('Ubah') }}" aria-label="{{ __('Ubah') }} {{ $wallet->name }}"
+                                                            class="mr-3 align-middle text-clay-600 hover:text-clay-800 dark:text-clay-400 dark:hover:text-clay-300 transition-colors">
+                                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                        </svg>
+                                                    </button>
                                                     <form action="{{ route('wallets.destroy', $wallet) }}" method="POST"
-                                                          onsubmit="event.preventDefault(); confirmAction(this, '{{ __('Apakah Anda yakin ingin menghapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.') }}');"
+                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Apakah Anda yakin ingin menghapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.')));"
                                                           class="inline">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                                class="text-blush-600 hover:text-blush-800 dark:text-blush-400 dark:hover:text-blush-300 transition-colors"
-                                                                title="Hapus Dompet">
+                                                                class="align-middle text-blush-600 hover:text-blush-800 dark:text-blush-400 dark:hover:text-blush-300 transition-colors"
+                                                                title="{{ __('Hapus') }}">
                                                             <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                                             </svg>
@@ -143,6 +167,16 @@
                                                 </td>
                                             </tr>
                                         @endforeach
+                                        @if ($unassigned['count'] > 0)
+                                            <tr class="text-stone-500 dark:text-stone-400">
+                                                <td class="px-6 py-4 font-semibold italic">{{ __('Tanpa Dompet') }}</td>
+                                                <td class="px-6 py-4 text-right whitespace-nowrap font-extrabold {{ $unassigned['balance'] >= 0 ? 'text-sage-600 dark:text-sage-400' : 'text-blush-600 dark:text-blush-400' }}">
+                                                    Rp {{ number_format($unassigned['balance'], 0, ',', '.') }}
+                                                </td>
+                                                <td class="px-6 py-4 text-center font-medium">{{ $unassigned['count'] }}</td>
+                                                <td class="px-6 py-4 text-center">-</td>
+                                            </tr>
+                                        @endif
                                     </tbody>
                                 </table>
                             </div>
@@ -158,7 +192,7 @@
 
     @push('scripts')
     <script>
-        let currentBudgetLimit = {{ auth()->user()->monthly_budget_limit ?? 5000000 }};
+        let currentBudgetLimit = {{ auth()->user()->budgetLimit() }};
 
         document.addEventListener('DOMContentLoaded', function() {
             updateBudgetUI();
@@ -173,8 +207,8 @@
             const spent = {{ auth()->user()->transactions()->where('type', 'expense')->whereMonth('date', now()->month)->whereYear('date', now()->year)->sum('amount') }};
             const percentage = Math.min(Math.round((spent / limit) * 100), 100);
 
-            document.getElementById('budget-limit-text').innerText = '{{ __('Limit') }}: ' + formatRupiah(limit);
-            document.getElementById('budget-percentage').innerText = percentage + '% {{ __('terpakai') }}';
+            document.getElementById('budget-limit-text').innerText = @js(__('Limit') . ': ') + formatRupiah(limit);
+            document.getElementById('budget-percentage').innerText = percentage + '% ' + @js(__('terpakai'));
             
             const progressBar = document.getElementById('budget-progress-bar');
             progressBar.style.width = percentage + '%';
@@ -182,22 +216,22 @@
             const statusMsg = document.getElementById('budget-status-message');
             if (percentage >= 100) {
                 progressBar.className = 'bg-blush-600 h-full rounded-full transition-all duration-500';
-                statusMsg.innerText = '⚠️ {{ __('Waduh, anggaran kamu sudah boncos!') }}';
+                statusMsg.innerText = '⚠️ ' + @js(__('Waduh, anggaran kamu sudah boncos!'));
                 statusMsg.className = 'text-[11px] text-blush-600 dark:text-blush-400 font-bold';
             } else if (percentage >= 80) {
                 progressBar.className = 'bg-clay-400 h-full rounded-full transition-all duration-500';
-                statusMsg.innerText = '⚠️ {{ __('Hati-hati, sudah mendekati limit!') }}';
+                statusMsg.innerText = '⚠️ ' + @js(__('Hati-hati, sudah mendekati limit!'));
                 statusMsg.className = 'text-[11px] text-clay-500 dark:text-clay-400 font-semibold';
             } else {
                 progressBar.className = 'bg-blush-500 h-full rounded-full transition-all duration-500';
-                statusMsg.innerText = '👍 {{ __('Pengeluaran kamu masih terpantau aman.') }}';
+                statusMsg.innerText = '👍 ' + @js(__('Pengeluaran kamu masih terpantau aman.'));
                 statusMsg.className = 'text-[11px] text-sage-600 dark:text-sage-400 font-semibold';
             }
         }
 
         function editBudgetLimit() {
             const currentLimit = getBudgetLimit();
-            const newLimitStr = prompt('{{ __('Masukkan limit anggaran bulanan baru (Rp):') }}', currentLimit);
+            const newLimitStr = prompt(@js(__('Masukkan limit anggaran bulanan baru (Rp):')), currentLimit);
             if (newLimitStr !== null) {
                 const newLimit = parseInt(newLimitStr.replace(/\D/g, ''));
                 if (!isNaN(newLimit) && newLimit > 0) {
@@ -205,6 +239,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
+                            'Accept': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
                         body: JSON.stringify({ limit: newLimit })
@@ -219,15 +254,15 @@
                                 AudioSynth.playTransfer();
                             }
                         } else {
-                            showToast('{{ __('Gagal memperbarui limit anggaran!') }}', 'error');
+                            showToast(data.message || @js(__('Gagal memperbarui limit anggaran!')), 'error');
                         }
                     })
                     .catch(error => {
                         console.error('Error:', error);
-                        showToast('{{ __('Gagal memperbarui limit anggaran!') }}', 'error');
+                        showToast(@js(__('Gagal memperbarui limit anggaran!')), 'error');
                     });
                 } else {
-                    showToast('{{ __('Masukkan angka limit yang valid!') }}', 'error');
+                    showToast(@js(__('Masukkan angka limit yang valid!')), 'error');
                 }
             }
         }

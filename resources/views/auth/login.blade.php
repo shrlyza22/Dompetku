@@ -1,6 +1,7 @@
 <x-guest-layout>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-input-error class="mb-4" :messages="session('error')" />
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -46,7 +47,7 @@
         <div class="mt-6 text-center">
     <a href="{{ route('google.redirect') }}"
        class="flex w-full items-center justify-center gap-2 rounded-full border border-clay-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm hover:bg-clay-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700">
-        Masuk dengan Google
+        {{ __('Masuk dengan Google') }}
     </a>
 </div>
     </form>

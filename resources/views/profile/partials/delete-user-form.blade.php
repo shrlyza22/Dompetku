@@ -24,10 +24,15 @@
             </h2>
 
             <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                @if ($user->has_password)
+                    {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                @else
+                    {{ __('Semua datamu akan dihapus permanen. Ketik :email untuk melanjutkan.', ['email' => $user->email]) }}
+                @endif
             </p>
 
             <div class="mt-6">
+                @if ($user->has_password)
                 <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
 
                 <x-text-input
@@ -39,6 +44,11 @@
                 />
 
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+                @else
+                <x-input-label for="confirm_email" :value="__('Email')" class="sr-only" />
+                <x-text-input id="confirm_email" name="confirm_email" type="email" class="mt-1 block w-3/4" autocomplete="off" placeholder="{{ __('Email') }}" />
+                <x-input-error :messages="$errors->userDeletion->get('confirm_email')" class="mt-2" />
+                @endif
             </div>
 
             <div class="mt-6 flex justify-end">
