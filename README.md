@@ -39,6 +39,7 @@ Halaman pertama bisa agak lama terbuka kalau servernya sedang tidur.
 - 📊 Dashboard bulanan dengan saldo, arus kas, dan rincian per kategori
 - 💰 Limit anggaran bulanan dengan progress bar
 - 📄 Laporan PDF yang bisa diunduh atau dibagikan
+- 💬 Catat pemasukan dan pengeluaran lewat chat Telegram, misalnya `kemarin bensin 50rb gopay`
 - ✈️ Bot Telegram untuk peringatan anggaran, pengingat mencatat, serta laporan mingguan dan bulanan
 
 **Kenyamanan**
@@ -147,6 +148,16 @@ Kalau muncul `cURL error 60` di Windows, isi `CA_BUNDLE` dengan lokasi file `ca-
    ```
 
 3. Tiap user menghubungkan akunnya dan memilih notifikasi di halaman **Profil**
+4. Setelah terhubung, transaksi bisa dicatat dengan mengirim pesan ke bot, satu baris satu transaksi:
+
+   | Pesan | Hasil |
+   |---|---|
+   | `kopi 20rb` | Pengeluaran Rp 20.000 hari ini |
+   | `kemarin bensin 50rb gopay` | Pengeluaran Rp 50.000 kemarin dari dompet GoPay |
+   | `tgl 5 bayar listrik 350.000` | Pengeluaran Rp 350.000 pada tanggal 5 terakhir |
+   | `+ jual baju 150rb` | Pemasukan Rp 150.000 hari ini |
+
+   Kirim `/batal` untuk membatalkan catatan terakhir dan `/laporan` untuk laporan bulan ini.
 
 Satu bot hanya bisa terhubung ke satu tempat. Kalau botnya sudah dipakai web online, `telegram:listen` akan ditolak. Pakai bot lain untuk laptop.
 

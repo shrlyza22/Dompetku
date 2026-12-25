@@ -3,6 +3,7 @@
 namespace App\Services\Telegram;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Traits\Localizable;
 
 /**
@@ -12,7 +13,7 @@ class TelegramUpdateHandler
 {
     use Localizable;
 
-    public function __construct(private TelegramClient $client, private TelegramNotifier $notifier) {}
+    public function __construct(private TelegramClient $client, private TelegramNotifier $notifier, private ChatRecorder $recorder) {}
 
     public function handle(array $update): void
     {
@@ -41,16 +42,55 @@ class TelegramUpdateHandler
             return;
         }
 
-        $this->notifier->localized($user, function () use ($user, $command, $chatId) {
+        $this->notifier->localized($user, function () use ($user, $command, $chatId, $text, $update) {
             if (in_array($command, ['/laporan', '/report'], true)) {
                 $this->notifier->sendMonth($user, TelegramNotifier::now());
             } elseif ($command === '/stop') {
                 $user->disconnectTelegram();
                 $this->client->sendMessage($chatId, __('Akunmu sudah diputus. Kamu tidak akan menerima notifikasi lagi.'));
+            } elseif (in_array($command, ['/batal', '/undo'], true)) {
+                $this->client->sendMessage($chatId, $this->recorder->undo($user));
+            } elseif (! str_starts_with($command, '/') && preg_match('/\d/', $text)) {
+                $this->record($user, $chatId, $text, $update['update_id'] ?? null);
             } else {
-                $this->client->sendMessage($chatId, '/laporan '.__('untuk laporan bulan ini')."\n/stop ".__('untuk berhenti menerima notifikasi'));
+                $this->client->sendMessage($chatId, $this->help());
             }
         });
+    }
+
+    private function record(User $user, string $chatId, string $text, ?int $updateId): void
+    {
+        // Telegram mengirim ulang pesan yang sama kalau balasan kita terlambat
+        $key = "telegram-update:$updateId";
+        if ($updateId !== null && ! Cache::add($key, true, now()->addDay())) {
+            return;
+        }
+
+        try {
+            $reply = $this->recorder->record($user, $text);
+        } catch (\Throwable $e) {
+            Cache::forget($key);
+
+            throw $e;
+        }
+
+        $this->client->sendMessage($chatId, $reply);
+        $this->notifier->checkBudget($user);
+    }
+
+    private function help(): string
+    {
+        return implode("\n", [
+            '<b>'.__('Catat transaksi dengan mengirim pesan, satu baris satu transaksi:').'</b>',
+            'kopi 20rb',
+            __('kemarin bensin 50rb'),
+            __('tgl 5 bayar listrik 350.000'),
+            __('+ jual baju 150rb').' ('.__('tanda + untuk pemasukan').')',
+            '',
+            '/batal '.__('untuk membatalkan catatan terakhir'),
+            '/laporan '.__('untuk laporan bulan ini'),
+            '/stop '.__('untuk memutus Telegram dari akunmu'),
+        ]);
     }
 
     private function link(string $chatId, string $token, array $update): void
@@ -77,7 +117,7 @@ class TelegramUpdateHandler
         $this->notifier->localized($user, fn () => $this->client->sendMessage($chatId, '✅ '.__(
             'Terhubung ke akun Dompetku :name. Atur notifikasinya di halaman Profil.',
             ['name' => e($user->name)]
-        )));
+        )."\n\n".$this->help()));
     }
 
     private function replyToStranger(string $chatId, array $update, callable $message): void

@@ -126,6 +126,7 @@ class TelegramNotifier
                 $this->once($user, 'reminder', $now, fn () => $this->client->sendMessage(
                     $user->telegram_chat_id,
                     '✍️ '.__('Belum ada catatan hari ini. Ada pemasukan atau pengeluaran yang kelupaan?')
+                        ."\n".__('Balas saja di sini, misalnya: kopi 20rb')
                 ));
             }
         });
