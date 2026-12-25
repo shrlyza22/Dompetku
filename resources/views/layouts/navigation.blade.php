@@ -6,7 +6,7 @@
             <!-- LEFT: Logo + Nav Links -->
             <div class="flex items-center">
                 <!-- Logo -->
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('dashboard') }}" aria-label="Dompetku" class="flex items-center gap-2 shrink-0">
                     <span class="flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-clay-400 to-blush-400 text-white shadow-sm">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h11A2.5 2.5 0 0119 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 16.5v-9z"/>
@@ -17,7 +17,7 @@
                 </a>
 
                 <!-- Navigation Links -->
-                <div class="hidden sm:flex sm:items-center sm:ms-8 space-x-1">
+                <div class="hidden lg:flex lg:items-center lg:ms-8 space-x-1">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
@@ -27,11 +27,14 @@
                     <x-nav-link :href="route('wallets.index')" :active="request()->routeIs('wallets.*')">
                         {{ __('Dompet') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                        {{ __('Categories') }}
+                    </x-nav-link>
                 </div>
             </div>
 
             <!-- RIGHT: Language + Theme + Profile -->
-            <div class="hidden sm:flex sm:items-center gap-2">
+            <div class="hidden lg:flex lg:items-center gap-2">
 
                 <!-- Language Selector -->
                 <x-dropdown align="right" width="36">
@@ -93,7 +96,7 @@
             </div>
 
             <!-- Hamburger (Mobile) -->
-            <div class="-me-2 flex items-center gap-2 sm:hidden">
+            <div class="-me-2 flex items-center gap-2 lg:hidden">
                 <!-- Mobile Language Selector -->
                 <x-dropdown align="right" width="36">
                     <x-slot name="trigger">
@@ -113,7 +116,7 @@
 
                 <x-theme-toggle />
 
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-400 dark:text-stone-500 hover:text-clay-600 dark:hover:text-clay-300 hover:bg-clay-50 dark:hover:bg-stone-800 focus:outline-none transition duration-150 ease-in-out">
+                <button @click="open = ! open" aria-label="{{ __('Menu') }}" :aria-expanded="open" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-400 dark:text-stone-500 hover:text-clay-600 dark:hover:text-clay-300 hover:bg-clay-50 dark:hover:bg-stone-800 focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -125,7 +128,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl border-t border-clay-100/80 dark:border-stone-800/60">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl border-t border-clay-100/80 dark:border-stone-800/60">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
@@ -135,6 +138,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('wallets.index')" :active="request()->routeIs('wallets.*')">
                 {{ __('Dompet') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                {{ __('Categories') }}
             </x-responsive-nav-link>
         </div>
 

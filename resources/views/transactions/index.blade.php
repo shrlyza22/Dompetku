@@ -1,9 +1,9 @@
 <x-app-layout>
     <x-slot name="title">{{ __('Transaksi') }}</x-slot>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xl font-bold text-stone-800 dark:text-stone-200">{{ __('Daftar Transaksi') }}</h2>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <a href="{{ route('transactions.export.csv', request()->query()) }}"
                    class="rounded-full bg-sage-500/90 px-4 py-2 text-sm font-bold text-white hover:bg-sage-600 shadow-sm transition-all duration-200 transform hover:scale-[1.02] active:scale-95"
                    title="{{ __('Ekspor CSV') }}">
@@ -151,6 +151,7 @@
                         <p class="p-8 text-center text-stone-500 dark:text-stone-400">{{ __('Belum ada transaksi. Yuk catat pengeluaran pertama!') }}</p>
                     @endif
                 @else
+                    <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-clay-500/5 text-stone-600 dark:text-stone-300 border-b border-clay-100 dark:border-stone-800/60">
                             <tr>
@@ -166,7 +167,7 @@
                         <tbody class="divide-y divide-clay-100 dark:divide-stone-800/60">
                             @foreach ($transactions as $trx)
                                 <tr class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors duration-150">
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $trx->date->format('d M Y') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $trx->date->translatedFormat('d M Y') }}</td>
                                     <td class="px-6 py-4">
                                         <div class="font-semibold text-stone-900 dark:text-white">{{ $trx->title }}</div>
                                         @if($trx->description)
@@ -208,31 +209,21 @@
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex items-center justify-center gap-3">
                                             <!-- Edit button with serialized data -->
-                                            <button onclick="openEditModal({{ json_encode([
-                                                'id' => $trx->id,
-                                                'wallet_id' => $trx->wallet_id,
-                                                'target_wallet_id' => $trx->target_wallet_id,
-                                                'category_id' => $trx->category_id,
-                                                'type' => $trx->type,
-                                                'title' => $trx->title,
-                                                'amount' => $trx->amount,
-                                                'date' => $trx->date->format('Y-m-d'),
-                                                'description' => $trx->description
-                                            ]) }})"
+                                            <button onclick="openEditModal({{ json_encode($trx->toModalData()) }})"
                                                class="text-clay-600 hover:text-clay-800 dark:text-clay-400 dark:hover:text-clay-300 transition-colors"
-                                               title="Ubah">
+                                               title="{{ __('Ubah') }}">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
                                             </button>
                                             <form action="{{ route('transactions.destroy', $trx) }}" method="POST"
-                                                  onsubmit="event.preventDefault(); confirmAction(this, 'Apakah Anda yakin ingin menghapus transaksi ini?');"
+                                                  onsubmit="event.preventDefault(); confirmAction(this, @js(__('Apakah Anda yakin ingin menghapus transaksi ini?')));"
                                                   class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
                                                         class="text-blush-600 hover:text-blush-800 dark:text-blush-400 dark:hover:text-blush-300 transition-colors"
-                                                        title="Hapus">
+                                                        title="{{ __('Hapus') }}">
                                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                                     </svg>
@@ -244,6 +235,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                     @if ($transactions->hasPages())
                         <div class="px-6 py-4 border-t border-clay-100 dark:border-stone-800/60">
                             {{ $transactions->links() }}
@@ -322,7 +314,7 @@
                             <label for="modal_category_id" class="block text-sm font-bold text-stone-700 dark:text-stone-300">{{ __('Kategori') }}</label>
                             <button type="button" onclick="toggleAddCategoryForm()"
                                     class="text-xs font-bold text-clay-600 hover:text-clay-700 dark:text-clay-400 flex items-center gap-1 transition-colors">
-                                <span>+ Kategori Baru</span>
+                                <span>{{ __('+ Kategori Baru') }}</span>
                             </button>
                         </div>
                         <select name="category_id" id="modal_category_id" class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200">
@@ -341,7 +333,7 @@
                             
                             <div>
                                 <label for="new_cat_name" class="block text-[11px] font-bold text-stone-500 dark:text-stone-400 mb-1">{{ __('Nama Kategori') }}</label>
-                                <input type="text" id="new_cat_name" placeholder="misal: Jajan Kopi, Bonus" 
+                                <input type="text" id="new_cat_name" placeholder="{{ __('misal: Jajan Kopi, Bonus') }}" 
                                        class="block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-xs py-1.5 px-3">
                             </div>
 
@@ -360,7 +352,7 @@
                                 <div class="flex items-center gap-2 mt-2">
                                     <input type="color" id="new_cat_color_picker" oninput="syncInlineColorPicker(this.value)"
                                            class="w-8 h-8 border-0 p-0 cursor-pointer rounded bg-transparent">
-                                    <input type="text" id="new_cat_color_input" value="#EF4444" placeholder="#KodeWarna"
+                                    <input type="text" id="new_cat_color_input" value="#EF4444" placeholder="#EF4444"
                                            class="rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-xs py-1 px-2.5 flex-1">
                                 </div>
                             </div>
@@ -389,7 +381,7 @@
                     <!-- Amount -->
                     <div>
                         <label for="modal_amount" class="block text-sm font-bold text-stone-700 dark:text-stone-300">{{ __('Jumlah (Rp)') }}</label>
-                        <input type="number" name="amount" id="modal_amount" value="{{ old('amount') }}" placeholder="misal: 50000"
+                        <input type="number" name="amount" id="modal_amount" value="{{ old('amount') }}" placeholder="{{ __('misal: 50000') }}"
                                class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200">
                         @error('amount') <p class="mt-1 text-sm text-blush-500 font-semibold">{{ $message }}</p> @enderror
                     </div>
@@ -493,6 +485,9 @@
             if (urlParams.get('create') === '1') {
                 openCreateModal();
             }
+            @if ($editTransaction && ! $errors->any())
+                openEditModal(@js($editTransaction->toModalData()));
+            @endif
         });
 
         // Dynamic category filter based on selected type
@@ -598,35 +593,37 @@
         }
 
         // Auto-reopen modal if there are Laravel validation errors on redirect
-        @if ($errors->any())
+        @if ($errors->has('csv_file'))
+            window.addEventListener('DOMContentLoaded', () => openImportModal());
+        @elseif ($errors->any())
             window.addEventListener('DOMContentLoaded', () => {
                 const mode = "{{ old('is_edit') }}";
                 if (mode === "1") {
                     // Reopen Edit mode modal with old input values
                     openEditModal({
-                        id: "{{ old('transaction_id') }}",
-                        type: "{{ old('type') }}",
-                        wallet_id: "{{ old('wallet_id') }}",
-                        target_wallet_id: "{{ old('target_wallet_id') }}",
-                        category_id: "{{ old('category_id') }}",
-                        title: "{{ old('title') }}",
-                        amount: "{{ old('amount') }}",
-                        date: "{{ old('date') }}",
-                        description: "{{ old('description') }}"
+                        id: @js(old('transaction_id')),
+                        type: @js(old('type')),
+                        wallet_id: @js(old('wallet_id')),
+                        target_wallet_id: @js(old('target_wallet_id')),
+                        category_id: @js(old('category_id')),
+                        title: @js(old('title')),
+                        amount: @js(old('amount')),
+                        date: @js(old('date')),
+                        description: @js(old('description'))
                     });
                 } else {
                     // Reopen Create mode modal with old input values
                     openCreateModal();
                     // Restore inputs manually after reset
-                    typeSelect.value = "{{ old('type', 'expense') }}";
-                    document.getElementById('modal_wallet_id').value = "{{ old('wallet_id') }}";
-                    document.getElementById('modal_target_wallet_id').value = "{{ old('target_wallet_id') }}";
-                    document.getElementById('modal_title').value = "{{ old('title') }}";
-                    document.getElementById('modal_amount').value = "{{ old('amount') }}";
-                    document.getElementById('modal_date').value = "{{ old('date') }}";
-                    document.getElementById('modal_description').value = "{{ old('description') }}";
+                    typeSelect.value = @js(old('type', 'expense'));
+                    document.getElementById('modal_wallet_id').value = @js(old('wallet_id'));
+                    document.getElementById('modal_target_wallet_id').value = @js(old('target_wallet_id'));
+                    document.getElementById('modal_title').value = @js(old('title'));
+                    document.getElementById('modal_amount').value = @js(old('amount'));
+                    document.getElementById('modal_date').value = @js(old('date'));
+                    document.getElementById('modal_description').value = @js(old('description'));
                     toggleTransferFields();
-                    filterCategories("{{ old('category_id') }}");
+                    filterCategories(@js(old('category_id')));
                 }
             });
         @endif
@@ -688,7 +685,7 @@
             const type = typeInput ? typeInput.value : 'expense';
 
             if (!name) {
-                showToast("Nama kategori wajib diisi!", "error");
+                showToast(@js(__('Nama kategori wajib diisi!')), "error");
                 nameInput.focus();
                 return;
             }
@@ -726,12 +723,12 @@
 
                     showToast(data.message, "success");
                 } else {
-                    showToast("Gagal menyimpan kategori!", "error");
+                    showToast(data.message || @js(__('Gagal menyimpan kategori!')), "error");
                 }
             })
             .catch(error => {
                 console.error("Error creating category:", error);
-                showToast("Terjadi kesalahan sistem!", "error");
+                showToast(@js(__('Terjadi kesalahan sistem!')), "error");
             });
         }
     </script>

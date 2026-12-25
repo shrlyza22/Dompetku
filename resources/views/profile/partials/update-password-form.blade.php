@@ -1,11 +1,11 @@
 <section>
     <header>
         <h2 class="text-lg font-bold text-stone-800 dark:text-stone-100">
-            {{ __('Update Password') }}
+            {{ $user->has_password ? __('Update Password') : __('Buat Kata Sandi') }}
         </h2>
 
         <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
+            {{ $user->has_password ? __('Ensure your account is using a long, random password to stay secure.') : __('Kamu masuk lewat Google. Buat kata sandi kalau ingin bisa masuk dengan email juga.') }}
         </p>
     </header>
 
@@ -13,11 +13,13 @@
         @csrf
         @method('put')
 
+        @if ($user->has_password)
         <div>
             <x-input-label for="update_password_current_password" :value="__('Current Password')" />
             <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
             <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
         </div>
+        @endif
 
         <div>
             <x-input-label for="update_password_password" :value="__('New Password')" />

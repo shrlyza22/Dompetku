@@ -6,6 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>Dompetku{{ isset($title) ? ' | ' . $title : '' }}</title>
+        <x-head-meta />
 
         <!-- Apply dark mode class before first paint to avoid flash / mismatched theming -->
         <script>
@@ -97,6 +98,18 @@
         <div class="min-h-screen flex flex-col bg-gradient-to-br from-sand-50 via-blush-50/50 to-clay-50/40 dark:from-stone-950 dark:via-stone-900 dark:to-stone-950 text-stone-800 dark:text-stone-100 transition-colors duration-300">
             @include('layouts.navigation')
 
+            @if (auth()->user()?->isDemo())
+                <div class="bg-clay-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200">
+                    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+                        <p>{{ __('Kamu memakai akun demo dengan data contoh. Akun ini terhapus otomatis setelah 24 jam.') }}</p>
+                        <form method="POST" action="{{ route('demo.finish') }}">
+                            @csrf
+                            <button type="submit" class="font-bold text-clay-700 dark:text-clay-300 hover:underline">{{ __('Buat akun sendiri') }} →</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white/40 dark:bg-stone-900/40 backdrop-blur-md border-b border-clay-100 dark:border-stone-800/60 shadow-sm">
@@ -132,7 +145,7 @@
         <!-- Floating Action Button (FAB) -->
         <a href="javascript:void(0)" onclick="handleFabClick()"
            class="fixed bottom-6 right-6 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-clay-500 hover:bg-clay-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 active:scale-90 transform hover:scale-110 glow-clay cursor-pointer"
-           title="Tambah Transaksi Baru">
+           title="{{ __('Tambah Transaksi Baru') }}">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
             </svg>
@@ -239,11 +252,14 @@
 
                 toast.innerHTML = `
                     <div class="flex-shrink-0">${iconSvg}</div>
-                    <div class="flex-1 text-sm font-semibold text-stone-800 dark:text-stone-200">${message}</div>
+                    <div class="flex-1 text-sm font-semibold text-stone-800 dark:text-stone-200" data-toast-message></div>
                     <button class="flex-shrink-0 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors" onclick="this.parentElement.classList.add('translate-x-full', 'opacity-0'); setTimeout(() => { this.parentElement.remove() }, 300)">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 `;
+
+                // textContent: isi pesan tidak boleh dibaca sebagai HTML
+                toast.querySelector('[data-toast-message]').textContent = message;
 
                 container.appendChild(toast);
 
@@ -260,13 +276,18 @@
                             toast.remove();
                         }, 300);
                     }
-                }, 3500);
+                }, type === 'error' ? 9000 : 3500);
             }
 
             // Detect session message on page load
             @if(session('success'))
                 window.addEventListener('DOMContentLoaded', () => {
-                    showToast("{{ session('success') }}", 'success');
+                    showToast(@js(session('success')), 'success');
+                });
+            @endif
+            @if(session('error'))
+                window.addEventListener('DOMContentLoaded', () => {
+                    showToast(@js(session('error')), 'error');
                 });
             @endif
         </script>

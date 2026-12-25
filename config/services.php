@@ -25,7 +25,18 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        // Diganti otomatis oleh GoogleController sesuai alamat web
+        'redirect' => '/auth/google/callback',
+        'guzzle' => array_filter(['verify' => env('CA_BUNDLE')]),
+    ],
+
+    // Hanya perlu diisi jika PHP di Windows tidak punya sertifikat (cURL error 60)
+    'ca_bundle' => env('CA_BUNDLE'),
+
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'username' => env('TELEGRAM_BOT_USERNAME'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
     'ses' => [

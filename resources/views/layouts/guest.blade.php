@@ -6,6 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Dompetku') }}</title>
+        <x-head-meta />
 
         <!-- Apply dark mode class before first paint to avoid flash / mismatched theming -->
         <script>
@@ -56,7 +57,10 @@
                     </span>
                     <span class="font-extrabold text-xl text-stone-800 dark:text-stone-100 tracking-tight">Dompetku</span>
                 </a>
-                <x-theme-toggle />
+                <div class="flex items-center gap-2">
+                    <x-lang-switch />
+                    <x-theme-toggle />
+                </div>
             </div>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-6 glass-card shadow-lg overflow-hidden rounded-3xl">

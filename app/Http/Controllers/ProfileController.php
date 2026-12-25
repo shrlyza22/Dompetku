@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\Telegram\TelegramNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +29,7 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->fill($request->validated());
+        $user->fill($request->safe()->only(['name', 'email']));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -36,20 +37,15 @@ class ProfileController extends Controller
 
         // Handle profile photo upload
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if it's a local file (not a Google URL)
-            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
+            $this->deleteStoredAvatar($user->avatar);
 
             $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar = Storage::url($path);
+            $user->avatar = Storage::disk('public')->url($path);
         }
 
         // Handle avatar removal
         if ($request->input('remove_avatar') === '1') {
-            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $user->avatar));
-            }
+            $this->deleteStoredAvatar($user->avatar);
             $user->avatar = null;
         }
 
@@ -59,22 +55,39 @@ class ProfileController extends Controller
     }
 
     /**
+     * Delete an uploaded avatar from disk. Google avatars live elsewhere and are left alone.
+     */
+    private function deleteStoredAvatar(?string $avatar): void
+    {
+        $path = parse_url((string) $avatar, PHP_URL_PATH) ?: '';
+
+        if (str_starts_with($path, '/storage/avatars/')) {
+            Storage::disk('public')->delete('avatars/' . basename($path));
+        }
+    }
+
+    /**
      * Update the user's monthly budget limit.
      */
     public function updateBudget(Request $request)
     {
         $validated = $request->validate([
-            'limit' => 'required|integer|min:0',
+            'limit' => 'required|integer|min:0|max:4294967295',
         ]);
 
         $request->user()->update([
             'monthly_budget_limit' => $validated['limit'],
         ]);
 
+        $user = $request->user();
+        if ($user->telegram_chat_id) {
+            defer(fn () => app(TelegramNotifier::class)->checkBudget($user));
+        }
+
         return response()->json([
             'success' => true,
             'limit' => $validated['limit'],
-            'message' => 'Limit anggaran bulanan berhasil diperbarui!',
+            'message' => __('Limit anggaran bulanan berhasil diperbarui!'),
         ]);
     }
 
@@ -83,14 +96,20 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
+
+        // User Google tidak punya password, jadi konfirmasinya dengan mengetik email
+        $request->validateWithBag('userDeletion', $user->has_password
+            ? ['password' => ['required', 'current_password']]
+            : ['confirm_email' => ['bail', 'required', 'string', function ($attribute, $value, $fail) use ($user) {
+                if (strcasecmp(trim($value), $user->email) !== 0) {
+                    $fail(__('Email tidak sama dengan email akunmu.'));
+                }
+            }]]);
 
         Auth::logout();
 
+        $this->deleteStoredAvatar($user->avatar);
         $user->delete();
 
         $request->session()->invalidate();

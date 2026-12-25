@@ -2,7 +2,7 @@
 
 <button type="button" onclick="toggleTheme()"
         {{ $attributes->merge(['class' => 'inline-flex items-center justify-center w-9 h-9 rounded-full text-stone-500 dark:text-stone-300 bg-clay-50/70 dark:bg-stone-800/70 hover:bg-clay-100 dark:hover:bg-stone-700 transition ease-in-out duration-150 ' . $class]) }}
-        title="Ganti tema terang/gelap" aria-label="Ganti tema terang/gelap">
+        title="{{ __('Ganti tema terang/gelap') }}" aria-label="{{ __('Ganti tema terang/gelap') }}">
     <!-- Sun icon: shown in dark mode, click to switch to light -->
     <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4"/>

@@ -6,7 +6,7 @@
                 {{ __('Halo, :name! 👋', ['name' => auth()->user()->name]) }}
             </h2>
             <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
-                <select name="month" onchange="this.form.submit()"
+                <select name="month" aria-label="{{ __('Bulan') }}" onchange="this.form.submit()"
                         class="rounded-xl border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200 text-xs font-bold focus:border-clay-500 focus:ring-clay-500 shadow-sm py-1.5 pl-3 pr-8">
                     @foreach($availableMonths as $num => $name)
                         <option value="{{ $num }}" {{ $month == $num ? 'selected' : '' }}>
@@ -14,7 +14,7 @@
                         </option>
                     @endforeach
                 </select>
-                <select name="year" onchange="this.form.submit()"
+                <select name="year" aria-label="{{ __('Tahun') }}" onchange="this.form.submit()"
                         class="rounded-xl border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-200 text-xs font-bold focus:border-clay-500 focus:ring-clay-500 shadow-sm py-1.5 pl-3 pr-8">
                     @foreach($availableYears as $y)
                         <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>
@@ -27,21 +27,21 @@
     </x-slot>
     <x-slot name="footer">1</x-slot>
 
-    <div class="pt-8 pb-16">
+    <div class="pt-5 md:pt-8 pb-16">
         <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10">
             <!-- Welcome Header (Gen-Z Style) -->
-            <div class="relative overflow-hidden glass-card p-8 rounded-3xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border-clay-500/10 glow-clay">
+            <div class="relative overflow-hidden glass-card p-5 md:p-8 rounded-3xl mb-5 md:mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border-clay-500/10 glow-clay">
                 <div class="z-10 text-center md:text-left">
                     <span class="inline-block text-xs font-extrabold uppercase tracking-widest text-clay-600 dark:text-clay-300 bg-clay-500/10 px-3.5 py-1.5 rounded-xl mb-3">#AturDuitBiarGaBoncos 💸</span>
-                    <h1 class="text-3xl font-extrabold text-stone-900 dark:text-white leading-tight">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 dark:text-white leading-tight">
                         {{ __('Atur Duitmu, Bebas Boncos! 🚀') }}
                     </h1>
                     <p class="text-stone-500 dark:text-stone-400 text-sm mt-2 max-w-lg">
                         {{ __('Gimana nih finansial kamu bulan ini? Yuk catat terus pemasukan dan pengeluaran kamu biar saldo tabungan tetep aman dan bebas boncos! 🚀') }}
                     </p>
                 </div>
-                <!-- Decorative illustration -->
-                <div class="flex-shrink-0 relative w-40 h-40 md:w-48 md:h-48 float-animation">
+                {{-- Disembunyikan di HP supaya saldo langsung terlihat --}}
+                <div class="hidden md:block flex-shrink-0 relative md:w-48 md:h-48 float-animation">
                     <svg viewBox="0 0 200 200" class="w-full h-full">
                         <defs>
                             <linearGradient id="blobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -61,6 +61,31 @@
                         </g>
                     </svg>
                 </div>
+            </div>
+
+            <!-- Bagikan laporan bulan terpilih -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 mb-6">
+                @if (! $telegramConfigured || auth()->user()->isDemo())
+                    {{-- Bot belum diatur di .env --}}
+                @elseif (auth()->user()->telegram_chat_id)
+                    <form method="POST" action="{{ route('telegram.report') }}" onsubmit="this.querySelector('button').disabled = true">
+                        @csrf
+                        <input type="hidden" name="month" value="{{ $month }}">
+                        <input type="hidden" name="year" value="{{ $year }}">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-bold transition-colors shadow-sm bg-clay-500 hover:bg-clay-600 text-white disabled:opacity-60">
+                            ✈️ {{ __('Kirim ke Telegram') }}
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('profile.edit') }}#telegram"
+                       class="inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-bold transition-colors shadow-sm bg-clay-500 hover:bg-clay-600 text-white">
+                        ✈️ {{ __('Hubungkan Telegram') }}
+                    </a>
+                @endif
+                <button type="button" id="share-pdf" data-url="{{ $reportPdfUrl }}" data-name="{{ $reportPdfName }}"
+                        class="inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-bold transition-colors shadow-sm bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 disabled:opacity-60">
+                    📄 {{ __('Bagikan PDF') }}
+                </button>
             </div>
 
             <!-- Summary Cards Section (Custom Playful Copy) -->
@@ -171,10 +196,14 @@
                             @forelse ($recentTransactions as $trx)
                                 <div class="flex items-center justify-between py-3 hover:bg-clay-500/5 px-2 rounded-2xl transition-colors">
                                     <div class="flex items-center gap-3">
-                                        <div class="p-2 rounded-xl {{ $trx->type === 'income' ? 'bg-sage-500/10 text-sage-600 dark:text-sage-400' : 'bg-blush-500/10 text-blush-600 dark:text-blush-400' }}">
+                                        <div class="p-2 rounded-xl {{ ['income' => 'bg-sage-500/10 text-sage-600 dark:text-sage-400', 'transfer' => 'bg-blue-500/10 text-blue-600 dark:text-blue-400'][$trx->type] ?? 'bg-blush-500/10 text-blush-600 dark:text-blush-400' }}">
                                             @if ($trx->type === 'income')
                                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                                </svg>
+                                            @elseif ($trx->type === 'transfer')
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
                                                 </svg>
                                             @else
                                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -191,14 +220,16 @@
                                                     </span>
                                                 @endif
                                             </h4>
-                                            <p class="text-xs text-stone-400 dark:text-stone-500">{{ $trx->date->format('d M Y') }}</p>
+                                            <p class="text-xs text-stone-400 dark:text-stone-500">{{ $trx->date->translatedFormat('d M Y') }}</p>
                                         </div>
                                     </div>
                                     <div class="text-right">
-                                        <p class="text-sm font-extrabold {{ $trx->type === 'income' ? 'text-sage-600 dark:text-sage-400' : 'text-blush-600 dark:text-blush-400' }}">
-                                            {{ $trx->type === 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
+                                        <p class="text-sm font-extrabold {{ ['income' => 'text-sage-600 dark:text-sage-400', 'transfer' => 'text-stone-600 dark:text-stone-400'][$trx->type] ?? 'text-blush-600 dark:text-blush-400' }}">
+                                            {{ ['income' => '+', 'transfer' => '⇄'][$trx->type] ?? '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
                                         </p>
-                                        @if($trx->wallet)
+                                        @if($trx->type === 'transfer')
+                                            <p class="text-[9px] font-bold text-stone-400 dark:text-stone-500">{{ $trx->wallet->name ?? __('Tanpa Dompet') }} ➔ {{ $trx->targetWallet->name ?? __('Tanpa Dompet') }}</p>
+                                        @elseif($trx->wallet)
                                             <p class="text-[9px] font-bold text-stone-400 dark:text-stone-500">{{ $trx->wallet->name }}</p>
                                         @endif
                                     </div>
@@ -223,29 +254,31 @@
     <!-- Chart.js Script Integration -->
     @if ($totalIncome > 0 || $totalExpense > 0)
         @push('scripts')
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
-                    const isDarkMode = document.documentElement.classList.contains('dark') ||
-                                       window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    const labelColor = isDarkMode ? '#D6D3D1' : '#57534E';
+                    // Berupa fungsi, supaya warnanya dihitung ulang saat tema diganti
+                    const isDark = () => document.documentElement.classList.contains('dark');
+                    const labelColor = () => isDark() ? '#D6D3D1' : '#57534E';
+                    const charts = [];
+                    new MutationObserver(() => charts.forEach(chart => chart.update('none')))
+                        .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
                     // 1. DOUGHNUT CHART (Pemasukan vs Pengeluaran)
                     const ctxFinance = document.getElementById('financeChart');
                     if (ctxFinance) {
-                        new Chart(ctxFinance.getContext('2d'), {
+                        charts.push(new Chart(ctxFinance.getContext('2d'), {
                             type: 'doughnut',
                             data: {
-                                labels: ['{{ __('Pemasukan') }}', '{{ __('Pengeluaran') }}'],
+                                labels: [@js(__('Pemasukan')), @js(__('Pengeluaran'))],
                                 datasets: [{
                                     data: [{{ $totalIncome }}, {{ $totalExpense }}],
                                     backgroundColor: [
                                         '#7F9457', // Sage 500
                                         '#C85B6D'  // Blush 500
                                     ],
-                                    borderWidth: isDarkMode ? 2 : 1,
-                                    borderColor: isDarkMode ? '#1C1917' : '#FFFDF9',
+                                    borderWidth: () => isDark() ? 2 : 1,
+                                    borderColor: () => isDark() ? '#1C1917' : '#FFFDF9',
                                     hoverOffset: 4
                                 }]
                             },
@@ -283,14 +316,14 @@
                                 },
                                 cutout: '65%'
                             }
-                        });
+                        }));
                     }
 
                     // 2. HORIZONTAL BAR CHART (Pengeluaran per Kategori)
                     @if ($expenseByCategory->isNotEmpty())
                         const ctxCategory = document.getElementById('categoryChart');
                         if (ctxCategory) {
-                            new Chart(ctxCategory.getContext('2d'), {
+                            charts.push(new Chart(ctxCategory.getContext('2d'), {
                                 type: 'bar',
                                 data: {
                                     labels: {!! json_encode($expenseByCategory->pluck('name')) !!},
@@ -321,7 +354,7 @@
                                     scales: {
                                         x: {
                                             grid: {
-                                                color: isDarkMode ? '#44403C' : '#F5E7D3',
+                                                color: () => isDark() ? '#44403C' : '#F5E7D3',
                                                 drawBorder: false
                                             },
                                             ticks: {
@@ -349,11 +382,56 @@
                                         }
                                     }
                                 }
-                            });
+                            }));
                         }
                     @endif
                 });
             </script>
         @endpush
     @endif
+
+    @push('scripts')
+        <script>
+            (function () {
+                const button = document.getElementById('share-pdf');
+                let file = null;
+
+                function download() {
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(file);
+                    link.download = file.name;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+                }
+
+                button.addEventListener('click', async () => {
+                    button.disabled = true;
+                    try {
+                        if (! file) {
+                            const response = await fetch(button.dataset.url);
+                            if (! response.ok || ! response.headers.get('Content-Type')?.includes('pdf')) throw new Error('PDF');
+                            file = new File([await response.blob()], button.dataset.name, { type: 'application/pdf' });
+                        }
+
+                        // Browser yang tidak bisa membagikan file langsung men-download PDF-nya
+                        if (navigator.canShare?.({ files: [file] })) {
+                            await navigator.share({ files: [file] });
+                        } else {
+                            download();
+                        }
+                    } catch (error) {
+                        if (error.name === 'AbortError') return; // user menutup menu bagikan
+                        if (error.name === 'NotAllowedError' && file) {
+                            // PDF terlalu lama dibuat, jadi browser minta ditekan lagi
+                            showToast(@js(__('PDF sudah siap. Tekan Bagikan PDF sekali lagi.')));
+                        } else {
+                            showToast(@js(__('Gagal menyiapkan PDF. Coba lagi.')), 'error');
+                        }
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+            })();
+        </script>
+    @endpush
 </x-app-layout>

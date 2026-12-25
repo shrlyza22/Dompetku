@@ -23,6 +23,9 @@
 - 💰 **Budget Limit** — Set batas anggaran bulanan dengan visualisasi progress bar
 - 🌐 **Bilingual** — Antarmuka tersedia dalam Bahasa Indonesia & English
 - 🌙 **Dark Mode** — Nyaman dipakai kapan saja
+- 🧪 **Akun Demo** — Coba aplikasinya dengan data contoh tanpa mendaftar, terhapus otomatis setelah 24 jam
+- ✈️ **Notifikasi Telegram** — Peringatan anggaran, pengingat mencatat, serta laporan mingguan dan bulanan
+- 📄 **Laporan PDF** — Ringkasan bulanan yang bisa diunduh atau dibagikan
 - 🔐 **Google OAuth** — Login cepat dengan akun Google
 - 📱 **Responsive** — Tampil sempurna di laptop maupun HP
 - 🖼️ **Upload Foto Profil** — Personalisasi akun dengan foto sendiri
@@ -30,7 +33,12 @@
 ---
 
 ## 🎨 Tampilan
-<img width="2559" height="1348" alt="image" src="https://github.com/user-attachments/assets/ab66be42-4200-4c74-b2c0-ce91d7479d44" />
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Mode gelap | Kelola dompet |
+|---|---|
+| ![Dashboard mode gelap](docs/screenshots/dashboard-gelap.png) | ![Halaman dompet](docs/screenshots/dompet.png) |
 
 > UI didesain dengan vibe **glassmorphism** + palet warna warm pastel (clay, blush, sage) terinspirasi dari Linear, Notion, dan Arc Browser.
 
@@ -41,10 +49,13 @@
 | Layer | Teknologi |
 |---|---|
 | Backend | Laravel 12, PHP 8.2 |
-| Frontend | Blade, Tailwind CSS v4, Alpine.js |
+| Frontend | Blade, Tailwind CSS v3, Alpine.js |
 | Database | MySQL 8 |
 | Auth | Laravel Breeze + Google OAuth (Socialite) |
 | Charts | Chart.js |
+| PDF | DomPDF |
+| Notifikasi | Telegram Bot API |
+| Testing | Pest |
 | Build Tool | Vite |
 
 ---
@@ -61,8 +72,8 @@
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/username/dompetku.git
-cd dompetku
+git clone https://github.com/shrlyza22/Dompetku.git
+cd Dompetku
 
 # 2. Install PHP dependencies
 composer install
@@ -92,7 +103,13 @@ npm run build
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000` di browser.
+Buka `http://localhost:8000` di browser, lalu pilih **Coba demo** untuk langsung melihat aplikasinya berisi data.
+
+### Menjalankan test
+
+```bash
+php artisan test
+```
 
 ---
 
@@ -101,14 +118,22 @@ Buka `http://127.0.0.1:8000` di browser.
 1. Buka [Google Cloud Console](https://console.cloud.google.com)
 2. Buat project baru → **APIs & Services** → **Credentials**
 3. Buat **OAuth 2.0 Client ID** (Web Application)
-4. Tambahkan Authorized redirect URI: `http://localhost:8000/auth/google/callback`
+4. Tambahkan Authorized redirect URI: `http://localhost:8000/auth/google/callback` (harus sama persis dengan alamat yang kamu buka, termasuk port-nya)
 5. Isi di `.env`:
 
 ```env
 GOOGLE_CLIENT_ID=your-client-id
 GOOGLE_CLIENT_SECRET=your-client-secret
-GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
+
+---
+
+## ✈️ Notifikasi Telegram (Opsional)
+
+1. Buat bot lewat [@BotFather](https://t.me/BotFather), lalu isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_BOT_USERNAME` di `.env`
+2. **Di laptop:** jalankan `php artisan telegram:listen` untuk menerima pesan bot, dan `php artisan schedule:work` untuk notifikasi terjadwal
+3. **Saat online:** isi `TELEGRAM_WEBHOOK_SECRET`, jalankan `php artisan telegram:webhook` sekali, dan pastikan scheduler Laravel berjalan
+4. Tiap user menghubungkan akun dan memilih notifikasinya di halaman Profil
 
 ---
 
@@ -117,8 +142,10 @@ GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
 dompetku/
 ├── app/
+│   ├── Console/Commands/     # Perintah bot Telegram
 │   ├── Http/Controllers/     # DashboardController, TransactionController, dll.
-│   └── Models/               # User, Transaction, Wallet, Category
+│   ├── Models/               # User, Transaction, Wallet, Category
+│   └── Services/             # Laporan, PDF, impor CSV, akun demo, Telegram
 ├── database/migrations/      # Skema database
 ├── lang/                     # Terjemahan ID & EN
 ├── resources/views/          # Blade templates
@@ -126,7 +153,8 @@ dompetku/
 │   ├── transactions/
 │   ├── wallets/
 │   └── layouts/
-└── routes/web.php
+├── routes/web.php
+└── tests/                    # Test otomatis (Pest)
 ```
 
 ---

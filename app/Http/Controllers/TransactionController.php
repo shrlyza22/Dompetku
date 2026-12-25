@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Services\Telegram\TelegramNotifier;
+use App\Services\TransactionCsvImporter;
+use App\Services\TransactionPdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class TransactionController extends Controller
@@ -12,7 +16,7 @@ class TransactionController extends Controller
     {
         $transactions = auth()->user()->transactions()
             ->with(['wallet', 'targetWallet', 'category'])
-            ->filter($request->all())
+            ->filter($this->filters($request))
             ->latest('date')
             ->latest('id')
             ->paginate(15)
@@ -21,83 +25,62 @@ class TransactionController extends Controller
         $wallets = auth()->user()->wallets;
         $categories = auth()->user()->categories;
 
-        return view('transactions.index', compact('transactions', 'wallets', 'categories'));
+        // Buka modal edit otomatis jika datang dari /transactions/{id}/edit
+        $editTransaction = $request->filled('edit')
+            ? auth()->user()->transactions()->find($request->integer('edit'))
+            : null;
+
+        return view('transactions.index', compact('transactions', 'wallets', 'categories', 'editTransaction'));
     }
 
-    // Halaman form tambah
+    // Form tambah berupa modal di halaman daftar
     public function create()
     {
-        $wallets = auth()->user()->wallets;
-        if ($wallets->isEmpty()) {
-            auth()->user()->wallets()->create(['name' => 'Dompet Utama']);
-            $wallets = auth()->user()->wallets()->get();
-        }
+        return redirect()->route('transactions.index', ['create' => 1]);
+    }
 
-        $categories = auth()->user()->categories;
-        if ($categories->isEmpty()) {
-            \App\Models\Category::seedDefaultsForUser(auth()->id());
-            $categories = auth()->user()->categories()->get();
-        }
-
-        return view('transactions.create', compact('wallets', 'categories'));
+    // Detail transaksi ditampilkan lewat modal edit
+    public function show(Transaction $transaction)
+    {
+        return $this->edit($transaction);
     }
 
     // Simpan transaksi baru
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'wallet_id'        => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
-            'target_wallet_id' => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
-            'category_id'      => 'nullable|exists:categories,id,user_id,' . auth()->id(),
-            'type'             => 'required|in:income,expense,transfer',
-            'title'            => 'required|string|max:255',
-            'amount'           => 'required|numeric|min:0',
-            'date'             => 'required|date',
-            'description'      => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->rules());
 
         if ($validated['type'] === 'transfer') {
             if (empty($validated['wallet_id']) || empty($validated['target_wallet_id'])) {
                 return redirect()->back()
                     ->withInput()
-                    ->withErrors(['target_wallet_id' => 'Dompet asal dan dompet tujuan wajib diisi untuk transfer.']);
+                    ->withErrors(['target_wallet_id' => __('Dompet asal dan dompet tujuan wajib diisi untuk transfer.')]);
             }
             if ($validated['wallet_id'] == $validated['target_wallet_id']) {
                 return redirect()->back()
                     ->withInput()
-                    ->withErrors(['target_wallet_id' => 'Dompet tujuan tidak boleh sama dengan dompet asal.']);
+                    ->withErrors(['target_wallet_id' => __('Dompet tujuan tidak boleh sama dengan dompet asal.')]);
             }
             // Kategori dikosongkan untuk transfer agar tidak mengacaukan budget kategori pengeluaran
             $validated['category_id'] = null;
         }
 
         // Otomatis nempel ke user yang lagi login
-        auth()->user()->transactions()->create($validated);
+        $transaction = auth()->user()->transactions()->create($validated);
+        $this->notifyTelegram($transaction);
 
         return redirect()->route('transactions.index')
-            ->with('success', 'Transaksi berhasil ditambahkan!')
+            ->with('success', __('Transaksi berhasil ditambahkan!'))
             ->with('last_transaction_type', $validated['type']);
     }
 
-    // Halaman form edit
+    // Form edit berupa modal di halaman daftar
     public function edit(Transaction $transaction)
     {
         // Scope pencarian hanya pada transaksi milik user aktif untuk keamanan
         $transaction = auth()->user()->transactions()->findOrFail($transaction->id);
-        
-        $wallets = auth()->user()->wallets;
-        if ($wallets->isEmpty()) {
-            auth()->user()->wallets()->create(['name' => 'Dompet Utama']);
-            $wallets = auth()->user()->wallets()->get();
-        }
 
-        $categories = auth()->user()->categories;
-        if ($categories->isEmpty()) {
-            \App\Models\Category::seedDefaultsForUser(auth()->id());
-            $categories = auth()->user()->categories()->get();
-        }
-
-        return view('transactions.edit', compact('transaction', 'wallets', 'categories'));
+        return redirect()->route('transactions.index', ['edit' => $transaction->id]);
     }
 
     // Perbarui transaksi
@@ -105,35 +88,27 @@ class TransactionController extends Controller
     {
         $transaction = auth()->user()->transactions()->findOrFail($transaction->id);
 
-        $validated = $request->validate([
-            'wallet_id'        => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
-            'target_wallet_id' => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
-            'category_id'      => 'nullable|exists:categories,id,user_id,' . auth()->id(),
-            'type'             => 'required|in:income,expense,transfer',
-            'title'            => 'required|string|max:255',
-            'amount'           => 'required|numeric|min:0',
-            'date'             => 'required|date',
-            'description'      => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->rules());
 
         if ($validated['type'] === 'transfer') {
             if (empty($validated['wallet_id']) || empty($validated['target_wallet_id'])) {
                 return redirect()->back()
                     ->withInput()
-                    ->withErrors(['target_wallet_id' => 'Dompet asal dan dompet tujuan wajib diisi untuk transfer.']);
+                    ->withErrors(['target_wallet_id' => __('Dompet asal dan dompet tujuan wajib diisi untuk transfer.')]);
             }
             if ($validated['wallet_id'] == $validated['target_wallet_id']) {
                 return redirect()->back()
                     ->withInput()
-                    ->withErrors(['target_wallet_id' => 'Dompet tujuan tidak boleh sama dengan dompet asal.']);
+                    ->withErrors(['target_wallet_id' => __('Dompet tujuan tidak boleh sama dengan dompet asal.')]);
             }
             $validated['category_id'] = null;
         }
 
         $transaction->update($validated);
+        $this->notifyTelegram();
 
         return redirect()->route('transactions.index')
-            ->with('success', 'Transaksi berhasil diperbarui!')
+            ->with('success', __('Transaksi berhasil diperbarui!'))
             ->with('last_transaction_type', $validated['type']);
     }
 
@@ -144,7 +119,7 @@ class TransactionController extends Controller
         $transaction->delete();
 
         return redirect()->route('transactions.index')
-            ->with('success', 'Transaksi berhasil dihapus!');
+            ->with('success', __('Transaksi berhasil dihapus!'));
     }
 
     // Ekspor CSV
@@ -152,7 +127,7 @@ class TransactionController extends Controller
     {
         $transactions = auth()->user()->transactions()
             ->with(['wallet', 'targetWallet', 'category'])
-            ->filter($request->all())
+            ->filter($this->filters($request))
             ->latest('date')
             ->latest('id')
             ->get();
@@ -206,21 +181,7 @@ class TransactionController extends Controller
     // Ekspor PDF
     public function exportPdf(Request $request)
     {
-        $transactions = auth()->user()->transactions()
-            ->with(['wallet', 'targetWallet', 'category'])
-            ->filter($request->all())
-            ->latest('date')
-            ->latest('id')
-            ->get();
-
-        // Hitung ringkasan untuk laporan PDF
-        $totalIncome = $transactions->where('type', 'income')->sum('amount');
-        $totalExpense = $transactions->where('type', 'expense')->sum('amount');
-        $netBalance = $totalIncome - $totalExpense;
-
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('transactions.pdf', compact('transactions', 'totalIncome', 'totalExpense', 'netBalance'));
-        
-        return $pdf->download('laporan-transaksi-' . date('Ymd-His') . '.pdf');
+        return TransactionPdf::make($request->user(), $this->filters($request))->download('laporan-transaksi-' . date('Ymd-His') . '.pdf');
     }
 
     // Import CSV
@@ -230,121 +191,71 @@ class TransactionController extends Controller
             'csv_file' => 'required|file|mimes:csv,txt|max:2048',
         ]);
 
-        $file = $request->file('csv_file');
-        $path = $file->getRealPath();
-        
-        $data = [];
-        if (($handle = fopen($path, 'r')) !== false) {
-            // Read header
-            $header = fgetcsv($handle, 1000, ',');
-            
-            // Loop rows
-            while (($row = fgetcsv($handle, 1000, ',')) !== false) {
-                // Skip empty rows
-                if (count($row) < 6) continue;
-                $data[] = $row;
-            }
-            fclose($handle);
+        $result = (new TransactionCsvImporter($request->user()))
+            ->import($request->file('csv_file')->getRealPath());
+
+        if ($result['errors']) {
+            $shown = array_slice($result['errors'], 0, 3);
+            $rest = count($result['errors']) - count($shown);
+
+            return redirect()->route('transactions.index')->with('error',
+                __('Import dibatalkan, tidak ada data yang disimpan.') . ' '
+                . implode('. ', $shown)
+                . '.' . ($rest > 0 ? ' ' . __('Dan :count masalah lainnya.', ['count' => $rest]) : ''));
         }
 
-        if (empty($data)) {
-            return redirect()->back()->with('error', 'File CSV kosong atau tidak valid!');
+        if ($result['count'] === 0) {
+            return redirect()->route('transactions.index')->with('error', __('File CSV kosong atau tidak valid!'));
         }
 
-        $importedCount = 0;
-
-        // Preload wallets and categories to reduce DB hits
-        $wallets = auth()->user()->wallets()->pluck('id', 'name')->toArray();
-        $categories = auth()->user()->categories()->pluck('id', 'name')->toArray();
-
-        foreach ($data as $row) {
-            // Mapping: 0: Tanggal, 1: Judul, 2: Tipe, 3: Dompet, 4: Kategori, 5: Jumlah, 6: Catatan
-            $date = !empty($row[0]) ? trim($row[0]) : date('Y-m-d');
-            $title = !empty($row[1]) ? trim($row[1]) : 'Transaksi Tanpa Judul';
-            
-            $rawType = !empty($row[2]) ? strtolower(trim($row[2])) : 'expense';
-            $type = 'expense';
-            if ($rawType === 'pemasukan' || $rawType === 'income') {
-                $type = 'income';
-            } elseif ($rawType === 'transfer') {
-                $type = 'transfer';
-            }
-
-            $rawWallet = !empty($row[3]) ? trim($row[3]) : '';
-            $walletId = null;
-            $targetWalletId = null;
-
-            if ($type === 'transfer') {
-                $parts = preg_split('/\s*(?:->|➔|➔|➔)\s*/', $rawWallet);
-                $sourceWalletName = !empty($parts[0]) ? trim($parts[0]) : '';
-                $targetWalletName = !empty($parts[1]) ? trim($parts[1]) : '';
-
-                if ($sourceWalletName) {
-                    if (array_key_exists($sourceWalletName, $wallets)) {
-                        $walletId = $wallets[$sourceWalletName];
-                    } else {
-                        $newWallet = auth()->user()->wallets()->create(['name' => $sourceWalletName]);
-                        $wallets[$sourceWalletName] = $newWallet->id;
-                        $walletId = $newWallet->id;
-                    }
-                }
-
-                if ($targetWalletName) {
-                    if (array_key_exists($targetWalletName, $wallets)) {
-                        $targetWalletId = $wallets[$targetWalletName];
-                    } else {
-                        $newWallet = auth()->user()->wallets()->create(['name' => $targetWalletName]);
-                        $wallets[$targetWalletName] = $newWallet->id;
-                        $targetWalletId = $newWallet->id;
-                    }
-                }
-            } else {
-                if ($rawWallet) {
-                    if (array_key_exists($rawWallet, $wallets)) {
-                        $walletId = $wallets[$rawWallet];
-                    } else {
-                        $newWallet = auth()->user()->wallets()->create(['name' => $rawWallet]);
-                        $wallets[$rawWallet] = $newWallet->id;
-                        $walletId = $newWallet->id;
-                    }
-                }
-            }
-
-            $rawCategory = !empty($row[4]) ? trim($row[4]) : '';
-            $categoryId = null;
-            if ($type !== 'transfer' && $rawCategory && $rawCategory !== '-') {
-                if (array_key_exists($rawCategory, $categories)) {
-                    $categoryId = $categories[$rawCategory];
-                } else {
-                    $newCategory = auth()->user()->categories()->create([
-                        'name' => $rawCategory,
-                        'type' => $type,
-                        'color' => '#' . substr(md5($rawCategory), 0, 6)
-                    ]);
-                    $categories[$rawCategory] = $newCategory->id;
-                    $categoryId = $newCategory->id;
-                }
-            }
-
-            $amount = !empty($row[5]) ? floatval(preg_replace('/[^0-9.]/', '', $row[5])) : 0;
-            $description = !empty($row[6]) ? trim($row[6]) : null;
-
-            auth()->user()->transactions()->create([
-                'wallet_id'        => $walletId,
-                'target_wallet_id' => $targetWalletId,
-                'category_id'      => $categoryId,
-                'type'             => $type,
-                'title'            => $title,
-                'amount'           => $amount,
-                'date'             => $date,
-                'description'      => $description,
-            ]);
-
-            $importedCount++;
-        }
+        $this->notifyTelegram();
 
         return redirect()->route('transactions.index')
-            ->with('success', "$importedCount transaksi berhasil diimport!")
+            ->with('success', __(':count transaksi berhasil diimport!', ['count' => $result['count']]))
             ->with('last_transaction_type', 'income');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'wallet_id'        => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
+            'target_wallet_id' => 'nullable|exists:wallets,id,user_id,' . auth()->id(),
+            'category_id'      => 'nullable|exists:categories,id,user_id,' . auth()->id(),
+            'type'             => 'required|in:income,expense,transfer',
+            'title'            => 'required|string|max:255',
+            'amount'           => 'required|numeric|min:0|max:' . TransactionCsvImporter::MAX_AMOUNT,
+            'date'             => 'required|date|after_or_equal:1970-01-01|before:2100-01-01',
+            'description'      => 'nullable|string|max:' . TransactionCsvImporter::MAX_DESCRIPTION,
+        ];
+    }
+
+    // Filter dari URL. Nilai yang bentuknya salah dibuang, termasuk dari form dan link halaman.
+    private function filters(Request $request): array
+    {
+        $filters = array_filter($request->query(), fn ($value, $key) => is_scalar($value)
+            && (! in_array($key, ['start_date', 'end_date'], true) || Carbon::canBeCreatedFromFormat((string) $value, 'Y-m-d')), ARRAY_FILTER_USE_BOTH);
+
+        $request->query->replace($filters);
+
+        return $filters;
+    }
+
+    // Dikirim setelah halaman selesai dimuat, supaya user tidak menunggu Telegram
+    private function notifyTelegram(?Transaction $created = null): void
+    {
+        $user = auth()->user();
+
+        if (! $user->telegram_chat_id) {
+            return;
+        }
+
+        defer(function () use ($user, $created) {
+            $notifier = app(TelegramNotifier::class);
+
+            if ($created) {
+                $notifier->transactionCreated($user, $created);
+            }
+            $notifier->checkBudget($user);
+        });
     }
 }

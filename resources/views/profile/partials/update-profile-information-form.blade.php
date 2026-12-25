@@ -79,7 +79,7 @@
                     </button>
 
                     <p class="text-xs text-stone-400 dark:text-stone-500">
-                        JPG, PNG, WebP · Maks 2MB
+                        {{ __('JPG, PNG, WebP · Maks 2MB') }}
                     </p>
                 </div>
 

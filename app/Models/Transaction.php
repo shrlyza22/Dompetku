@@ -51,6 +51,22 @@ class Transaction extends Model
         return $this->belongsTo(Category::class);
     }
 
+    // Data yang dibutuhkan modal edit di halaman daftar transaksi
+    public function toModalData(): array
+    {
+        return [
+            'id'               => $this->id,
+            'wallet_id'        => $this->wallet_id,
+            'target_wallet_id' => $this->target_wallet_id,
+            'category_id'      => $this->category_id,
+            'type'             => $this->type,
+            'title'            => $this->title,
+            'amount'           => $this->amount,
+            'date'             => $this->date->format('Y-m-d'),
+            'description'      => $this->description,
+        ];
+    }
+
     /**
      * Local scope untuk menyatukan logika filter pencarian & kategori/dompet/tanggal
      */
