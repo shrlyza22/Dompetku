@@ -5,11 +5,11 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-10">
+        <div class="page">
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                <div class="md:col-span-1 space-y-6">
+                <div class="md:col-span-1">
                     <div class="panel p-6">
                         <h3 class="text-md font-bold text-stone-800 dark:text-stone-200 mb-4">{{ __('Tambah Dompet Baru') }}</h3>
 
@@ -36,7 +36,10 @@
                             </button>
                         </form>
                     </div>
+                </div>
 
+                <!-- Limit anggaran dan daftar dompet (2 kolom) -->
+                <div class="md:col-span-2 space-y-6">
                     <!-- Limit Anggaran Bulanan Card -->
                     <div class="panel p-6">
                         <div class="flex items-center justify-between mb-3">
@@ -47,7 +50,8 @@
                                 {{ __('Edit') }}
                             </button>
                         </div>
-                        <div class="space-y-3">
+                        <div class="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                            <div class="space-y-3">
                             <div>
                                 <span class="text-xs text-stone-500 dark:text-stone-400">{{ __('Total Belanja Bulan Ini:') }}</span>
                                 <p class="text-lg font-extrabold text-stone-900 dark:text-white" id="budget-spent-text">
@@ -63,7 +67,8 @@
                                     <div id="budget-progress-bar" class="bg-blush-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-3">
+                            </div>
+                            <div class="flex items-center gap-3 lg:max-w-xs">
                                 {{-- updateBudgetUI() menampilkan satu ekspresi sesuai pemakaian anggaran --}}
                                 @foreach (['senang', 'cemas', 'boncos'] as $mood)
                                     <x-maskot :mood="$mood" :data-mood="$mood" class="w-20 h-auto shrink-0 hidden" />
@@ -72,10 +77,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Daftar Dompet (2 Columns) -->
-                <div class="md:col-span-2">
                     <div class="panel p-6">
                         <h3 class="text-md font-bold text-stone-800 dark:text-stone-200 mb-4">{{ __('Daftar Dompet Kamu') }}</h3>
 

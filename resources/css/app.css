@@ -6,9 +6,22 @@
     html { background-color: theme('colors.sand.50'); }
     html.dark { background-color: theme('colors.stone.950'); }
     body { @apply font-sans; }
+
+    /* Layar lebar: semua ukuran ikut naik sedikit, supaya teksnya tidak terlihat kecil */
+    @media (min-width: 1800px) {
+        html { font-size: 112.5%; }
+    }
 }
 
 @layer components {
+    /* Lebar isi yang sama untuk menu, judul, dan isi halaman */
+    .page {
+        @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-10;
+    }
+    @media (min-width: 1500px) {
+        .page { max-width: 88rem; }
+    }
+
     .panel {
         @apply rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900;
     }

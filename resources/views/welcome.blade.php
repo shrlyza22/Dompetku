@@ -35,7 +35,7 @@
         <div class="min-h-screen bg-sand-50 dark:bg-stone-950 transition-colors duration-300">
 
             <!-- Top bar -->
-            <header class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+            <header class="max-w-6xl 2xl:max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
                 <a href="/" class="flex items-center gap-2">
                     <span class="flex items-center justify-center w-10 h-10 rounded-2xl bg-clay-600 text-white">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -73,7 +73,7 @@
             </header>
 
             <!-- Hero -->
-            <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20">
+            <main class="max-w-6xl 2xl:max-w-7xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20">
                 <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-x-8">
                 <div class="max-w-2xl">
                     <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.1] text-stone-900 dark:text-white">

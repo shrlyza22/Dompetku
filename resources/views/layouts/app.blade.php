@@ -38,7 +38,7 @@
 
             @if (auth()->user()?->isDemo())
                 <div class="bg-clay-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200">
-                    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+                    <div class="page py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
                         <p>{{ __('Kamu memakai akun demo dengan data contoh. Akun ini terhapus otomatis setelah 24 jam.') }}</p>
                         <form method="POST" action="{{ route('demo.finish') }}">
                             @csrf
@@ -51,7 +51,7 @@
             <!-- Page Heading -->
             @isset($header)
                 <header class="border-b border-stone-200 dark:border-stone-800/60">
-                    <div class="max-w-screen-xl mx-auto py-4 px-4 sm:px-6 lg:px-10">
+                    <div class="page py-4">
                         {{ $header }}
                     </div>
                 </header>
@@ -65,7 +65,7 @@
             <!-- Footer: only shown on pages that opt-in -->
             @isset($footer)
             <footer class="border-t border-stone-200 dark:border-stone-800/50 py-5 mt-auto">
-                <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-center text-center text-xs font-semibold text-stone-500 dark:text-stone-400">
+                <div class="page flex items-center justify-center text-center text-xs font-semibold text-stone-500 dark:text-stone-400">
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
                         <span class="inline-flex items-center justify-center rounded-xl bg-clay-600 text-white" style="width:1.75rem;height:1.75rem;min-width:1.75rem;min-height:1.75rem;">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
