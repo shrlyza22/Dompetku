@@ -10,6 +10,9 @@ class Transaction extends Model
 {
     use SoftDeletes;
 
+    // Nilai filter dompet untuk transaksi tanpa dompet
+    public const NO_WALLET = 'none';
+
     protected $fillable = [
         'user_id',
         'wallet_id',
@@ -67,6 +70,12 @@ class Transaction extends Model
         ];
     }
 
+    public function scopeWithoutWallet($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('wallet_id')
+            ->orWhere(fn ($transfer) => $transfer->where('type', 'transfer')->whereNull('target_wallet_id')));
+    }
+
     // Saldo hanya menghitung transaksi yang tanggalnya sudah tiba
     public function scopeUntilToday($query)
     {
@@ -86,6 +95,13 @@ class Transaction extends Model
         })
         ->when($filters['type'] ?? null, fn($q, $type) => $q->where('type', $type))
         ->when($filters['wallet_id'] ?? null, function ($q, $walletId) {
+            // Transaksi yang dompetnya kosong, sama dengan baris "Tanpa Dompet" di halaman Dompet
+            if ($walletId === self::NO_WALLET) {
+                $q->withoutWallet();
+
+                return;
+            }
+
             $q->where(function ($sq) use ($walletId) {
                 $sq->where('wallet_id', $walletId)
                    // Hanya transfer yang punya dompet tujuan. Pengeluaran lama bisa terlanjur menyimpannya.

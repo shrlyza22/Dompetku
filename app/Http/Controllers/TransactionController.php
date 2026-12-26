@@ -238,6 +238,11 @@ class TransactionController extends Controller
                 . '.' . ($rest > 0 ? ' ' . __('Dan :count masalah lainnya.', ['count' => $rest]) : ''));
         }
 
+        if ($result['count'] === 0 && $result['skipped'] > 0) {
+            return redirect()->route('transactions.index')
+                ->with('success', __('Semua transaksi di file ini sudah tercatat, jadi tidak ada yang ditambahkan.'));
+        }
+
         if ($result['count'] === 0) {
             return redirect()->route('transactions.index')->with('error', __('File CSV kosong atau tidak valid!'));
         }
@@ -247,6 +252,7 @@ class TransactionController extends Controller
         return redirect()->route('transactions.index')
             ->with('success', implode(' ', [
                 __(':count transaksi berhasil diimport!', ['count' => $result['count']]),
+                ...($result['skipped'] ? [__(':count dilewati karena sudah tercatat.', ['count' => $result['skipped']])] : []),
                 ...NegativeBalance::notes($request->user(), $result['wallet_ids']),
             ]))
             ->with('last_transaction_type', 'income');

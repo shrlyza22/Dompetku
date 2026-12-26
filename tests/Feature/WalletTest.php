@@ -53,3 +53,38 @@ test('wallets can be renamed only by their owner', function () {
 
     $this->actingAs(\App\Models\User::factory()->create())->put("/wallets/$wallet->id", ['wallet_name' => 'X'])->assertNotFound();
 });
+
+test('a wallet can be deleted together with its transactions', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [$test, $gopay] = [$user->wallets()->create(['name' => 'Test', 'opening_balance' => 1000]), $user->wallets()->create(['name' => 'GoPay', 'opening_balance' => 50])];
+    $data = ['title' => 'x', 'date' => '2026-12-01'];
+    $user->transactions()->create($data + ['type' => 'expense', 'amount' => 600, 'wallet_id' => $test->id]);
+    $user->transactions()->create($data + ['type' => 'transfer', 'amount' => 300, 'wallet_id' => $test->id, 'target_wallet_id' => $gopay->id]);
+    $user->transactions()->create($data + ['type' => 'transfer', 'amount' => 100, 'wallet_id' => $gopay->id, 'target_wallet_id' => $test->id]);
+    $user->transactions()->create($data + ['type' => 'expense', 'amount' => 20, 'wallet_id' => $gopay->id, 'target_wallet_id' => $test->id]);
+
+    // GoPay sekarang 230. Tanpa transfernya tinggal 30.
+    $page = $this->get('/wallets')->assertSee('Rp 230 \\\\u2192 Rp 30', false);
+    expect($page->viewData('transferEffects')[$test->id])->toBe([$gopay->id => -200.0]);
+
+    $this->delete("/wallets/$test->id", ['transactions' => 'delete'])->assertRedirect('/wallets');
+
+    $page = $this->get('/wallets');
+    expect($user->transactions()->count())->toBe(1)
+        ->and($page->viewData('wallets')->sole()->balance())->toBe(30.0)
+        ->and($page->viewData('unassigned')['count'])->toBe(0)
+        ->and($user->fresh()->totalBalance())->toBe(30.0);
+});
+
+test('transactions without a wallet can be listed', function () {
+    $user = User::factory()->create();
+    $wallet = $user->wallets()->create(['name' => 'BCA']);
+    $data = ['type' => 'expense', 'amount' => 10, 'date' => '2026-12-01'];
+    $user->transactions()->create($data + ['title' => 'Nyangkut']);
+    $user->transactions()->create($data + ['title' => 'Biasa', 'wallet_id' => $wallet->id]);
+
+    $page = $this->actingAs($user)->get('/transactions?wallet_id=none')->assertOk();
+    expect($page->viewData('transactions')->pluck('title')->all())->toBe(['Nyangkut']);
+    $this->get('/wallets')->assertSee('wallet_id=none');
+});

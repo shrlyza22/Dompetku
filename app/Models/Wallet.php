@@ -34,7 +34,7 @@ class Wallet extends Model
     // Transaksi transfer masuk ke dompet ini
     public function transferInTransactions(): HasMany
     {
-        return $this->hasMany(Transaction::class, 'target_wallet_id');
+        return $this->hasMany(Transaction::class, 'target_wallet_id')->where('type', 'transfer');
     }
 
     // Memuat total yang dibutuhkan balance()
@@ -44,7 +44,7 @@ class Wallet extends Model
             ->withSum(['transactions as total_income' => fn ($q) => $q->where('type', 'income')->untilToday()], 'amount')
             ->withSum(['transactions as total_expense' => fn ($q) => $q->where('type', 'expense')->untilToday()], 'amount')
             ->withSum(['transactions as total_transfer_out' => fn ($q) => $q->where('type', 'transfer')->untilToday()], 'amount')
-            ->withSum(['transferInTransactions as total_transfer_in' => fn ($q) => $q->where('type', 'transfer')->untilToday()], 'amount');
+            ->withSum(['transferInTransactions as total_transfer_in' => fn ($q) => $q->untilToday()], 'amount');
     }
 
     // Saldo awal ditambah transaksi sampai hari ini. Dompetnya harus diambil dengan withTotals().

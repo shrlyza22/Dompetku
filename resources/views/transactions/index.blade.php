@@ -52,6 +52,7 @@
                             @foreach ($wallets as $wallet)
                                 <option value="{{ $wallet->id }}" @selected(request('wallet_id') == $wallet->id)>{{ $wallet->name }}</option>
                             @endforeach
+                            <option value="{{ \App\Models\Transaction::NO_WALLET }}" @selected(request('wallet_id') === \App\Models\Transaction::NO_WALLET)>{{ __('Tanpa Dompet') }}</option>
                         </select>
                     </div>
                     <div>

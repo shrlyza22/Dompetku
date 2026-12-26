@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  * Tanggal, Judul, Tipe, Dompet, Kategori, Jumlah, Catatan.
  *
  * Semua baris divalidasi dulu. Kalau ada satu saja yang salah, tidak ada yang disimpan.
+ * Baris yang persis sama dengan transaksi yang sudah tercatat dilewati, supaya file yang diimpor dua kali tidak dobel.
  */
 class TransactionCsvImporter
 {
@@ -18,6 +19,15 @@ class TransactionCsvImporter
 
     public const MAX_DESCRIPTION = 5000;
 
+    private const TYPES = [
+        'pemasukan' => 'income', 'masuk' => 'income', 'income' => 'income',
+        'pengeluaran' => 'expense', 'keluar' => 'expense', 'expense' => 'expense',
+        'transfer' => 'transfer',
+    ];
+
+    private const NO_WALLET = 'Tanpa Dompet';
+
+    // Kuncinya nama dalam huruf kecil, jadi "bca" dan "BCA" dompet yang sama
     private array $wallets = [];
 
     private array $categories = [];
@@ -25,22 +35,35 @@ class TransactionCsvImporter
     public function __construct(private User $user) {}
 
     /**
-     * @return array{count: int, errors: list<string>, wallet_ids: list<int>}
+     * @return array{count: int, skipped: int, errors: list<string>, wallet_ids: list<int>}
      */
     public function import(string $path): array
     {
         [$rows, $errors] = $this->parse($path);
 
         if ($errors || ! $rows) {
-            return ['count' => 0, 'errors' => $errors, 'wallet_ids' => []];
+            return ['count' => 0, 'skipped' => 0, 'errors' => $errors, 'wallet_ids' => []];
         }
 
-        $walletIds = DB::transaction(function () use ($rows) {
+        [$count, $walletIds] = DB::transaction(function () use ($rows) {
             $used = [];
-            $this->wallets = $this->user->wallets()->pluck('id', 'name')->all();
-            $this->categories = $this->user->categories()->pluck('id', 'name')->all();
+            $count = 0;
+            $this->wallets = $this->user->wallets()->latest('id')->pluck('id', 'name')
+                ->mapWithKeys(fn ($id, $name) => [mb_strtolower($name) => $id])->all();
+            $this->categories = $this->user->categories()->get()
+                ->mapWithKeys(fn ($category) => [$category->type.':'.mb_strtolower($category->name) => $category->id])->all();
+            $recorded = $this->recorded(array_column($rows, 'date'));
 
             foreach ($rows as $row) {
+                // Dua kopi yang sama di hari yang sama tetap masuk dua-duanya, kecuali memang sudah tercatat dua
+                $key = $this->rowKey($row);
+                if (($recorded[$key] ?? 0) > 0) {
+                    $recorded[$key]--;
+
+                    continue;
+                }
+
+                $count++;
                 $transaction = $this->user->transactions()->create([
                     'wallet_id'        => $this->walletId($row['wallet']),
                     'target_wallet_id' => $this->walletId($row['target_wallet']),
@@ -54,10 +77,10 @@ class TransactionCsvImporter
                 array_push($used, $transaction->wallet_id, $transaction->target_wallet_id);
             }
 
-            return array_values(array_unique(array_filter($used)));
+            return [$count, array_values(array_unique(array_filter($used)))];
         });
 
-        return ['count' => count($rows), 'errors' => [], 'wallet_ids' => $walletIds];
+        return ['count' => $count, 'skipped' => count($rows) - $count, 'errors' => [], 'wallet_ids' => $walletIds];
     }
 
     private function parse(string $path): array
@@ -68,9 +91,17 @@ class TransactionCsvImporter
 
         // Excel dengan regional Indonesia memakai titik koma sebagai pemisah
         $header = (string) fgets($handle);
+        $hasBom = str_starts_with($header, "\u{FEFF}");
+        $header = $hasBom ? substr($header, 3) : $header;
         $delimiter = substr_count($header, ';') > substr_count($header, ',') ? ';' : ',';
 
         $line = 1;
+        // Baris pertama yang diawali tanggal berarti transaksi, bukan judul kolom
+        if (self::parseDate(trim((string) str_getcsv($header, $delimiter, '"', '\\')[0])) !== null) {
+            fseek($handle, $hasBom ? 3 : 0);
+            $line = 0;
+        }
+
         while (($cells = fgetcsv($handle, null, $delimiter, '"', '\\')) !== false) {
             $line++;
             $cells = array_map(fn ($cell) => trim((string) $cell), $cells);
@@ -103,15 +134,24 @@ class TransactionCsvImporter
                 $errors[] = __('Baris :line: catatan terlalu panjang (maksimal 5000 karakter)', ['line' => $line]);
             }
 
-            $type = match (strtolower($type)) {
-                'pemasukan', 'income' => 'income',
-                'transfer' => 'transfer',
-                default => 'expense',
-            };
+            $type = self::TYPES[mb_strtolower($type)] ?? null;
+            if ($type === null) {
+                $errors[] = __('Baris :line: tipe tidak dikenal (pakai Pemasukan, Pengeluaran, atau Transfer)', ['line' => $line]);
+            }
+            // Pengeluaran sering ditulis minus. Untuk tipe lain, minus berarti ada yang keliru.
+            if ($type !== null && $type !== 'expense' && $parsedAmount > 0 && preg_match('/^(rp\.?\s*)?[-−]/iu', $amount)) {
+                $errors[] = __('Baris :line: jumlah minus hanya untuk pengeluaran', ['line' => $line]);
+            }
 
             $target = '';
             if ($type === 'transfer') {
                 [$wallet, $target] = array_pad(preg_split('/\s*(?:->|➔)\s*/u', $wallet, 2) ?: [], 2, '');
+
+                if ($wallet === '' || $target === '') {
+                    $errors[] = __('Baris :line: tulis dompet asal dan tujuan, misalnya BCA -> GoPay', ['line' => $line]);
+                } elseif ($wallet !== self::NO_WALLET && mb_strtolower($wallet) === mb_strtolower($target)) {
+                    $errors[] = __('Baris :line: dompet asal dan tujuan tidak boleh sama', ['line' => $line]);
+                }
             }
 
             $rows[] = [
@@ -186,14 +226,44 @@ class TransactionCsvImporter
         return $amount <= (float) self::MAX_AMOUNT ? $amount : null;
     }
 
+    // Jumlah transaksi yang sudah tercatat di tanggal-tanggal ini, per isi yang sama
+    private function recorded(array $dates): array
+    {
+        return $this->user->transactions()
+            ->whereDate('date', '>=', min($dates))
+            ->whereDate('date', '<=', max($dates))
+            ->get(['date', 'type', 'title', 'amount', 'wallet_id', 'target_wallet_id'])
+            ->countBy(fn ($trx) => self::key($trx->date->toDateString(), $trx->type, $trx->title, (float) $trx->amount, $trx->wallet_id, $trx->target_wallet_id))
+            ->all();
+    }
+
+    private function rowKey(array $row): string
+    {
+        // Dompet yang belum ada pasti belum punya transaksi
+        $id = fn (string $name) => self::isNoWallet($name) ? null : ($this->wallets[mb_strtolower($name)] ?? 'baru');
+
+        return self::key($row['date'], $row['type'], $row['title'], $row['amount'], $id($row['wallet']), $id($row['target_wallet']));
+    }
+
+    private static function key(string $date, string $type, string $title, float $amount, int|string|null $walletId, int|string|null $targetId): string
+    {
+        // Dompet tujuan hanya berlaku untuk transfer
+        return json_encode([$date, $type, $title, number_format($amount, 2, '.', ''), $walletId, $type === 'transfer' ? $targetId : null]);
+    }
+
+    // "Tanpa Dompet" adalah label kosong dari hasil ekspor, bukan nama dompet
+    private static function isNoWallet(string $name): bool
+    {
+        return in_array($name, ['', '-', self::NO_WALLET], true);
+    }
+
     private function walletId(string $name): ?int
     {
-        // "Tanpa Dompet" adalah label kosong dari hasil ekspor, bukan nama dompet
-        if ($name === '' || $name === '-' || $name === 'Tanpa Dompet') {
+        if (self::isNoWallet($name)) {
             return null;
         }
 
-        return $this->wallets[$name] ??= $this->user->wallets()->create(['name' => $name])->id;
+        return $this->wallets[mb_strtolower($name)] ??= $this->user->wallets()->create(['name' => $name])->id;
     }
 
     private function categoryId(string $name, string $type): ?int
@@ -202,7 +272,7 @@ class TransactionCsvImporter
             return null;
         }
 
-        return $this->categories[$name] ??= $this->user->categories()->create([
+        return $this->categories[$type.':'.mb_strtolower($name)] ??= $this->user->categories()->create([
             'name'  => $name,
             'type'  => $type,
             'color' => '#'.substr(md5($name), 0, 6),

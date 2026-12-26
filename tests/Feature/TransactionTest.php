@@ -116,3 +116,42 @@ test('filtering by wallet shows only its own transactions', function () {
     $this->post('/transactions', ['type' => 'transfer'] + $data)->assertSessionHasNoErrors();
     expect($total($bca))->toBe(1)->and($total($gopay))->toBe(3);
 });
+
+test('csv import refuses rows it would have to guess', function (string $row, string $message) {
+    importCsv($this, "2026-12-01,Baik,Pengeluaran,BCA,,1000,\n$row\n")->assertSessionHas('error', fn ($text) => str_contains($text, "Row 3: $message"));
+    expect($this->user->transactions()->count())->toBe(0);
+})->with([
+    ['2026-12-01,Gaji,Kredit,BCA,,900,', 'unknown type'],
+    ['2026-12-01,Gaji,,BCA,,900,', 'unknown type'],
+    ['2026-12-01,Gaji,Pemasukan,BCA,,-500,', 'only expenses'],
+    ['2026-12-01,Gaji,Pemasukan,BCA,,Rp -500,', 'only expenses'],
+    ['2026-12-01,Top up,Transfer,BCA,,200,', 'write both wallets'],
+    ['2026-12-01,Top up,Transfer,BCA -> bca,,200,', 'the two wallets must be different'],
+]);
+
+test('csv import reuses wallets and matches categories by type', function () {
+    $wallet = $this->user->wallets()->create(['name' => 'BCA']);
+    $income = $this->user->categories()->create(['name' => 'Bonus', 'type' => 'income', 'color' => '#000000']);
+
+    importCsv($this, "2026-12-01,THR,Masuk,bca,bonus,900,\n2026-12-01,Kado,Keluar,BCA,Bonus,-50,\n")->assertSessionHas('success');
+
+    [$thr, $gift] = $this->user->transactions()->with('category')->orderBy('id')->get()->all();
+    expect($this->user->wallets()->count())->toBe(1)
+        ->and([$thr->type, $thr->wallet_id, $thr->category_id])->toBe(['income', $wallet->id, $income->id])
+        ->and([$gift->type, $gift->amount, $gift->category->type])->toBe(['expense', '50.00', 'expense']);
+});
+
+test('csv import keeps the first row when there is no header', function (string $bom) {
+    importCsv($this, "2026-12-01,Kopi,Pengeluaran,,,10,\n2026-12-02,Teh,Pengeluaran,,,20,\n", $bom)->assertSessionHas('success');
+    expect($this->user->transactions()->orderBy('id')->pluck('title')->all())->toBe(['Kopi', 'Teh']);
+})->with(['', "\u{FEFF}"]);
+
+test('importing the same csv twice adds nothing, but new rows still come in', function () {
+    $rows = "2026-12-01,Kopi,Pengeluaran,BCA,,10,\n2026-12-01,Kopi,Pengeluaran,BCA,,10,\n2026-12-01,Top up,Transfer,BCA -> GoPay,,5,\n2026-12-01,Parkir,Pengeluaran,,,2,\n";
+    importCsv($this, $rows);
+    expect($this->user->transactions()->count())->toBe(4);
+
+    importCsv($this, $rows)->assertSessionHas('success', fn ($text) => str_contains($text, 'nothing was added'));
+    importCsv($this, $rows."2026-12-01,Kopi,Pengeluaran,BCA,,10,\n")->assertSessionHas('success', fn ($text) => str_contains($text, 'Transactions imported: 1') && str_contains($text, '4 skipped'));
+    expect($this->user->transactions()->count())->toBe(5);
+});
