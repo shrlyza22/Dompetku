@@ -3,6 +3,7 @@
 @php
     // Yang kosong dibuang: tanggal, kategori, dompet, catatan
     $details = array_filter([
+        $trx->date->isFuture() ? __('Belum dihitung ke saldo') : null,
         $date ? $trx->date->translatedFormat('j M') : null,
         $trx->type === 'transfer' ? null : $trx->category?->name,
         $trx->type === 'transfer'

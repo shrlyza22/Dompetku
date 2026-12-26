@@ -41,13 +41,13 @@ class Wallet extends Model
     public function scopeWithTotals($query)
     {
         return $query
-            ->withSum(['transactions as total_income' => fn ($q) => $q->where('type', 'income')], 'amount')
-            ->withSum(['transactions as total_expense' => fn ($q) => $q->where('type', 'expense')], 'amount')
-            ->withSum(['transactions as total_transfer_out' => fn ($q) => $q->where('type', 'transfer')], 'amount')
-            ->withSum(['transferInTransactions as total_transfer_in' => fn ($q) => $q->where('type', 'transfer')], 'amount');
+            ->withSum(['transactions as total_income' => fn ($q) => $q->where('type', 'income')->untilToday()], 'amount')
+            ->withSum(['transactions as total_expense' => fn ($q) => $q->where('type', 'expense')->untilToday()], 'amount')
+            ->withSum(['transactions as total_transfer_out' => fn ($q) => $q->where('type', 'transfer')->untilToday()], 'amount')
+            ->withSum(['transferInTransactions as total_transfer_in' => fn ($q) => $q->where('type', 'transfer')->untilToday()], 'amount');
     }
 
-    // Saldo awal ditambah semua transaksi. Dompetnya harus diambil dengan withTotals().
+    // Saldo awal ditambah transaksi sampai hari ini. Dompetnya harus diambil dengan withTotals().
     public function balance(): float
     {
         return round($this->opening_balance + $this->total_income + $this->total_transfer_in

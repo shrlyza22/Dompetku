@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Wallet;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Mencari dompet yang saldonya minus, supaya user bisa diberi tahu.
@@ -19,10 +21,27 @@ class NegativeBalance
      */
     public static function causedBy(User $user, array $new, ?Transaction $old = null): ?array
     {
-        $before = $old ? self::effects($old->only(['type', 'amount', 'wallet_id', 'target_wallet_id'])) : [];
+        $before = $old ? self::effects($old->attributesToArray()) : [];
         $after = self::effects($new);
+        $wallets = $user->wallets()->withTotals()->findMany(array_keys($before + $after));
 
-        foreach ($user->wallets()->withTotals()->findMany(array_keys($before + $after)) as $wallet) {
+        return self::firstNegative($wallets, $before, $after);
+    }
+
+    /**
+     * Dompet yang jadi minus, atau makin minus, kalau transaksi ini dihapus.
+     *
+     * @param  Collection<int, Wallet>  $wallets  diambil dengan withTotals()
+     * @return array{wallet: Wallet, balance: float, key: string}|null
+     */
+    public static function causedByDeleting(Transaction $transaction, Collection $wallets): ?array
+    {
+        return self::firstNegative($wallets, self::effects($transaction->attributesToArray()), []);
+    }
+
+    private static function firstNegative(Collection $wallets, array $before, array $after): ?array
+    {
+        foreach ($wallets as $wallet) {
             $change = round(($after[$wallet->id] ?? 0) - ($before[$wallet->id] ?? 0), 2);
             $balance = round($wallet->balance() + $change, 2);
 
@@ -51,9 +70,13 @@ class NegativeBalance
             ->all();
     }
 
-    // Perubahan saldo tiap dompet akibat satu transaksi
+    // Perubahan saldo tiap dompet hari ini akibat satu transaksi
     private static function effects(array $transaction): array
     {
+        if (Carbon::parse($transaction['date'])->setTimezone(config('app.timezone'))->isFuture()) {
+            return [];
+        }
+
         $amount = (float) $transaction['amount'];
         $from = $transaction['wallet_id'] ?? null;
         $to = $transaction['type'] === 'transfer' ? $transaction['target_wallet_id'] ?? null : null;

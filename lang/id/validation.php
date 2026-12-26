@@ -52,6 +52,6 @@ return [
         'type' => 'tipe',
         'wallet_id' => 'dompet',
         'wallet_name' => 'nama dompet',
-        'wallet_opening_balance' => 'saldo awal',
+        'wallet_balance' => 'saldo sekarang',
     ],
 ];

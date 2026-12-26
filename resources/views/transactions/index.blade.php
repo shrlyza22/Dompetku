@@ -99,6 +99,7 @@
                         </div>
                         <ul class="divide-y divide-stone-200 dark:divide-stone-800">
                             @foreach ($items as $trx)
+                                @php $negative = \App\Services\NegativeBalance::causedByDeleting($trx, $wallets); @endphp
                                 <li class="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-x-4 py-3">
                                     <x-transaction-summary :trx="$trx" />
                                     <div class="flex w-full sm:w-auto justify-end gap-1 -mt-7 -mb-2 sm:my-0 -mr-2">
@@ -110,7 +111,7 @@
                                             </svg>
                                         </button>
                                         <form action="{{ route('transactions.destroy', $trx) }}" method="POST"
-                                              onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus transaksi ini?')));">
+                                              onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus transaksi ini?') . ($negative ? ' ' . __('Saldo :wallet nanti jadi minus :amount.', ['wallet' => $negative['wallet']->name, 'amount' => $rupiah(abs($negative['balance']))]) : '')));">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
@@ -295,7 +296,7 @@
                     <input type="hidden" name="confirm_negative" id="confirmNegative" value="">
                     <div id="negativeWarning" role="alert" class="hidden rounded-lg border border-blush-500/40 bg-blush-500/10 p-3 text-sm text-stone-800 dark:text-stone-200">
                         <p class="font-bold">{{ $errors->first('confirm_negative') }}</p>
-                        <p class="mt-1">{{ __('Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.') }}</p>
+                        <p class="mt-1">{{ __('Kalau uangnya sebenarnya ada, betulkan saldonya di halaman Dompet.') }}</p>
                     </div>
 
                     <!-- Submit Buttons -->
@@ -436,8 +437,8 @@
             }
         }
 
-        // Jumlah atau dompetnya diganti, jadi peringatannya sudah tidak cocok
-        ['modal_type', 'modal_wallet_id', 'modal_target_wallet_id', 'modal_amount'].forEach(id => {
+        // Jumlah, dompet, atau tanggalnya diganti, jadi peringatannya sudah tidak cocok
+        ['modal_type', 'modal_wallet_id', 'modal_target_wallet_id', 'modal_amount', 'modal_date'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => showNegativeWarning(''));
         });
 

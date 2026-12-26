@@ -63,7 +63,14 @@ class ChatRecorder
             $user->forceFill(['telegram_sent' => $sent])->save();
         });
 
-        return '<b>'.__('Dibatalkan').'</b>'."\n".$transactions->map(fn ($trx) => $this->line($trx))->implode("\n");
+        // Membatalkan pemasukan bisa membuat saldonya minus
+        $receivedIn = $transactions->where('type', 'income')->pluck('wallet_id')->filter()->unique()->all();
+
+        return implode("\n", [
+            '<b>'.__('Dibatalkan').'</b>',
+            ...$transactions->map(fn ($trx) => $this->line($trx)),
+            ...array_map(fn ($note) => '⚠️ '.e($note), NegativeBalance::notes($user, $receivedIn)),
+        ]);
     }
 
     private function summary(User $user, Collection $transactions): string

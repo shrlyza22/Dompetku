@@ -79,7 +79,7 @@
                     <div class="panel p-6">
                         <h3 class="text-md font-bold text-stone-800 dark:text-stone-200 mb-4">{{ __('Daftar Dompet Kamu') }}</h3>
 
-                        @if ($wallets->isEmpty() && $unassigned['count'] === 0)
+                        @if ($wallets->isEmpty() && $unassigned['count'] === 0 && $unassigned['balance'] == 0)
                             <div class="text-center py-8 text-stone-600 dark:text-stone-400">
                                 <x-maskot mood="tidur" class="w-36 h-auto mx-auto mb-3" />
                                 <p class="text-sm">{{ __('Belum ada dompet terdaftar. Tambah dompet baru untuk mengkategorikan uang kamu!') }}</p>
@@ -97,8 +97,12 @@
                                     </thead>
                                     <tbody class="divide-y divide-clay-100 dark:divide-stone-800/60">
                                         @foreach ($wallets as $wallet)
-                                            @php $balance = $wallet->balance(); @endphp
-                                            @php $isFailedEdit = $errors->hasAny(['wallet_name', 'wallet_opening_balance']) && old('editing_id') == $wallet->id; @endphp
+                                            @php
+                                                $balance = $wallet->balance();
+                                                $balanceInput = str_replace('.00', '', number_format($balance, 2, '.', ''));
+                                                $isUsed = $wallet->transactions_count + $wallet->transfer_in_transactions_count > 0;
+                                            @endphp
+                                            @php $isFailedEdit = $errors->hasAny(['wallet_name', 'wallet_balance']) && old('editing_id') == $wallet->id; @endphp
                                             <tr x-data="{ editing: {{ $isFailedEdit ? 'true' : 'false' }} }" class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors">
                                                 <td class="px-2 sm:px-4 py-3.5 font-semibold text-stone-900 dark:text-white">
                                                     <span x-show="! editing">{{ $wallet->name }}</span>
@@ -110,13 +114,15 @@
                                                                value="{{ $isFailedEdit ? old('wallet_name') : $wallet->name }}" @keydown.escape="editing = false"
                                                                class="block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
                                                         <label class="block text-xs font-semibold text-stone-600 dark:text-stone-400">
-                                                            {{ __('Saldo Awal (Rp)') }}
-                                                            <input type="number" name="wallet_opening_balance" min="0" step="any" inputmode="decimal"
-                                                                   value="{{ $isFailedEdit ? old('wallet_opening_balance') : str_replace('.00', '', $wallet->opening_balance) }}" @keydown.escape="editing = false"
+                                                            {{ __('Saldo Sekarang (Rp)') }}
+                                                            <input type="number" name="wallet_balance" min="{{ min(0, $balance) }}" step="any" inputmode="decimal"
+                                                                   value="{{ $isFailedEdit ? old('wallet_balance') : $balanceInput }}" @keydown.escape="editing = false" aria-describedby="balance_hint_{{ $wallet->id }}"
                                                                    class="mt-1 block w-full rounded-lg border-clay-200 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-300 focus:border-clay-500 focus:ring-clay-500 text-sm">
                                                         </label>
+                                                        <input type="hidden" name="wallet_balance_before" value="{{ $isFailedEdit ? old('wallet_balance_before') : $balanceInput }}">
+                                                        <p id="balance_hint_{{ $wallet->id }}" class="text-xs font-normal text-stone-500 dark:text-stone-400">{{ __('Isi uang yang benar-benar ada sekarang. Selisihnya tidak dihitung sebagai pemasukan atau pengeluaran.') }}</p>
                                                         @if ($isFailedEdit)
-                                                            <p class="text-sm text-blush-500 font-semibold">{{ $errors->first('wallet_name') ?: $errors->first('wallet_opening_balance') }}</p>
+                                                            <p class="text-sm text-blush-500 font-semibold">{{ $errors->first('wallet_name') ?: $errors->first('wallet_balance') }}</p>
                                                         @endif
                                                         <div class="flex gap-2">
                                                             <button type="submit" class="rounded-full bg-clay-600 hover:bg-clay-700 px-3.5 py-1.5 text-xs font-bold text-white transition-colors">{{ __('Simpan') }}</button>
@@ -136,7 +142,9 @@
                                                         </svg>
                                                     </button>
                                                     <form action="{{ route('wallets.destroy', $wallet) }}" method="POST"
-                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.') . ($wallet->opening_balance > 0 ? ' ' . __('Saldo awalnya ikut terhapus dari total saldo.') : '')));"
+                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.') . ($balance == 0 ? '' : ' ' . ($isUsed
+                                                              ? __('Saldonya, :amount, tetap dihitung di Tanpa Dompet. Kalau uangnya sudah tidak ada, ubah dulu saldonya jadi 0.', ['amount' => \App\Services\PeriodReport::rupiah($balance)])
+                                                              : __('Saldonya, :amount, ikut hilang dari total uangmu.', ['amount' => \App\Services\PeriodReport::rupiah($balance)])))));"
                                                           class="inline">
                                                         @csrf
                                                         @method('DELETE')
@@ -151,7 +159,7 @@
                                                 </td>
                                             </tr>
                                         @endforeach
-                                        @if ($unassigned['count'] > 0)
+                                        @if ($unassigned['count'] > 0 || $unassigned['balance'] != 0)
                                             <tr class="text-stone-500 dark:text-stone-400">
                                                 <td class="px-2 sm:px-4 py-3.5 font-semibold italic">{{ __('Tanpa Dompet') }}</td>
                                                 <td class="px-2 sm:px-4 py-3.5 text-right whitespace-nowrap font-extrabold {{ $unassigned['balance'] >= 0 ? 'text-stone-900 dark:text-white' : 'text-blush-600 dark:text-blush-400' }}">
