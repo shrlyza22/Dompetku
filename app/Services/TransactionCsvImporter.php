@@ -25,22 +25,23 @@ class TransactionCsvImporter
     public function __construct(private User $user) {}
 
     /**
-     * @return array{count: int, errors: list<string>}
+     * @return array{count: int, errors: list<string>, wallet_ids: list<int>}
      */
     public function import(string $path): array
     {
         [$rows, $errors] = $this->parse($path);
 
         if ($errors || ! $rows) {
-            return ['count' => 0, 'errors' => $errors];
+            return ['count' => 0, 'errors' => $errors, 'wallet_ids' => []];
         }
 
-        DB::transaction(function () use ($rows) {
+        $walletIds = DB::transaction(function () use ($rows) {
+            $used = [];
             $this->wallets = $this->user->wallets()->pluck('id', 'name')->all();
             $this->categories = $this->user->categories()->pluck('id', 'name')->all();
 
             foreach ($rows as $row) {
-                $this->user->transactions()->create([
+                $transaction = $this->user->transactions()->create([
                     'wallet_id'        => $this->walletId($row['wallet']),
                     'target_wallet_id' => $this->walletId($row['target_wallet']),
                     'category_id'      => $this->categoryId($row['category'], $row['type']),
@@ -50,10 +51,13 @@ class TransactionCsvImporter
                     'date'             => $row['date'],
                     'description'      => $row['description'],
                 ]);
+                array_push($used, $transaction->wallet_id, $transaction->target_wallet_id);
             }
+
+            return array_values(array_unique(array_filter($used)));
         });
 
-        return ['count' => count($rows), 'errors' => []];
+        return ['count' => count($rows), 'errors' => [], 'wallet_ids' => $walletIds];
     }
 
     private function parse(string $path): array

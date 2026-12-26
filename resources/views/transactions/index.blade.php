@@ -291,13 +291,20 @@
                         @error('description') <p class="mt-1 text-sm text-blush-500 font-semibold">{{ $message }}</p> @enderror
                     </div>
 
+                    <!-- Peringatan saldo minus. Isinya mengikuti saldo yang dihitung server. -->
+                    <input type="hidden" name="confirm_negative" id="confirmNegative" value="">
+                    <div id="negativeWarning" role="alert" class="hidden rounded-lg border border-blush-500/40 bg-blush-500/10 p-3 text-sm text-stone-800 dark:text-stone-200">
+                        <p class="font-bold">{{ $errors->first('confirm_negative') }}</p>
+                        <p class="mt-1">{{ __('Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.') }}</p>
+                    </div>
+
                     <!-- Submit Buttons -->
                     <div class="flex justify-end gap-3 pt-4">
                         <button type="button" onclick="closeModal()"
                                 class="rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 px-4 py-2 text-sm font-bold text-stone-700 dark:text-stone-300 transition-colors">
                             {{ __('Batal') }}
                         </button>
-                        <button type="submit"
+                        <button type="submit" id="transactionSubmit"
                                 class="rounded-full bg-clay-600 px-5 py-2 text-sm font-bold text-white hover:bg-clay-700 transition-colors">
                             {{ __('Simpan') }}
                         </button>
@@ -420,6 +427,20 @@
             categorySelect.value = '';
         });
 
+        function showNegativeWarning(key) {
+            document.getElementById('confirmNegative').value = key;
+            document.getElementById('negativeWarning').classList.toggle('hidden', ! key);
+            document.getElementById('transactionSubmit').innerText = key ? @js(__('Tetap Simpan')) : @js(__('Simpan'));
+            if (key) {
+                setTimeout(() => document.getElementById('transactionSubmit').focus(), 50);
+            }
+        }
+
+        // Jumlah atau dompetnya diganti, jadi peringatannya sudah tidak cocok
+        ['modal_type', 'modal_wallet_id', 'modal_target_wallet_id', 'modal_amount'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => showNegativeWarning(''));
+        });
+
         // Open Create Modal
         function openCreateModal() {
             modalTitle.innerText = "{{ __('Tambah Transaksi Baru') }}";
@@ -430,6 +451,7 @@
 
             // Reset inputs
             form.reset();
+            showNegativeWarning('');
             const localDate = new Date();
             const offset = localDate.getTimezoneOffset();
             const localISODate = new Date(localDate.getTime() - (offset * 60 * 1000)).toISOString().substring(0, 10);
@@ -452,6 +474,8 @@
             formMethod.value = "PUT";
             isEdit.value = "1";
             transactionId.value = trx.id;
+
+            showNegativeWarning('');
 
             // Fill inputs
             typeSelect.value = trx.type;
@@ -514,6 +538,9 @@
                     toggleTransferFields();
                     filterCategories(@js(old('category_id')));
                 }
+                @error('confirm_negative')
+                    showNegativeWarning(@js(old('confirm_negative')));
+                @enderror
             });
         @endif
         // Import Modal Controls

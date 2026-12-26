@@ -3,27 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Wallet;
+use App\Services\TransactionCsvImporter;
 use Illuminate\Http\Request;
 
 class WalletController extends Controller
 {
+    private const OPENING_BALANCE_RULE = 'nullable|numeric|min:0|max:'.TransactionCsvImporter::MAX_AMOUNT;
+
     // Tampilkan daftar dompet
     public function index()
     {
         $wallets = auth()->user()->wallets()
             ->withCount('transactions')
-            ->withSum(['transactions as total_income' => function ($query) {
-                $query->where('type', 'income');
-            }], 'amount')
-            ->withSum(['transactions as total_expense' => function ($query) {
-                $query->where('type', 'expense');
-            }], 'amount')
-            ->withSum(['transactions as total_transfer_out' => function ($query) {
-                $query->where('type', 'transfer');
-            }], 'amount')
-            ->withSum(['transferInTransactions as total_transfer_in' => function ($query) {
-                $query->where('type', 'transfer');
-            }], 'amount')
+            ->withTotals()
             ->get();
 
         // Uang yang tidak terikat dompet mana pun (misalnya karena dompetnya dihapus),
@@ -54,7 +46,9 @@ class WalletController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'opening_balance' => self::OPENING_BALANCE_RULE,
         ]);
+        $validated['opening_balance'] ??= 0;
 
         auth()->user()->wallets()->create($validated);
 
@@ -62,16 +56,24 @@ class WalletController extends Controller
             ->with('success', __('Dompet berhasil dibuat!'));
     }
 
-    // Ganti nama dompet
+    // Ganti nama dan saldo awal dompet
     public function update(Request $request, Wallet $wallet)
     {
         $wallet = auth()->user()->wallets()->findOrFail($wallet->id);
 
-        $validated = $request->validate(['wallet_name' => 'required|string|max:255']);
-        $wallet->update(['name' => $validated['wallet_name']]);
+        $validated = $request->validate([
+            'wallet_name' => 'required|string|max:255',
+            'wallet_opening_balance' => self::OPENING_BALANCE_RULE,
+        ]);
+        $wallet->update([
+            'name' => $validated['wallet_name'],
+            'opening_balance' => $request->has('wallet_opening_balance')
+                ? $validated['wallet_opening_balance'] ?? 0
+                : $wallet->opening_balance,
+        ]);
 
         return redirect()->route('wallets.index')
-            ->with('success', __('Nama dompet berhasil diubah!'));
+            ->with('success', __('Dompet berhasil diubah!'));
     }
 
     // Hapus dompet

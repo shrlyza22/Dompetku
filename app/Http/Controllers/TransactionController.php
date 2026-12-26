@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Services\NegativeBalance;
 use App\Services\PeriodReport;
 use App\Services\Telegram\TelegramNotifier;
 use App\Services\TransactionCsvImporter;
 use App\Services\TransactionPdf;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TransactionController extends Controller
@@ -83,6 +85,10 @@ class TransactionController extends Controller
             $validated['category_id'] = null;
         }
 
+        if ($warning = $this->negativeBalanceWarning($request, $validated)) {
+            return $warning;
+        }
+
         // Otomatis nempel ke user yang lagi login
         $transaction = auth()->user()->transactions()->create($validated);
         $this->notifyTelegram($transaction);
@@ -120,6 +126,10 @@ class TransactionController extends Controller
                     ->withErrors(['target_wallet_id' => __('Dompet tujuan tidak boleh sama dengan dompet asal.')]);
             }
             $validated['category_id'] = null;
+        }
+
+        if ($warning = $this->negativeBalanceWarning($request, $validated, $transaction)) {
+            return $warning;
         }
 
         $transaction->update($validated);
@@ -229,8 +239,29 @@ class TransactionController extends Controller
         $this->notifyTelegram();
 
         return redirect()->route('transactions.index')
-            ->with('success', __(':count transaksi berhasil diimport!', ['count' => $result['count']]))
+            ->with('success', implode(' ', [
+                __(':count transaksi berhasil diimport!', ['count' => $result['count']]),
+                ...NegativeBalance::notes($request->user(), $result['wallet_ids']),
+            ]))
             ->with('last_transaction_type', 'income');
+    }
+
+    // Saldo boleh minus, tapi user harus tahu dulu. Persetujuannya hanya berlaku untuk saldo yang ditampilkan,
+    // jadi kalau jumlah atau dompetnya diganti lagi, peringatannya muncul lagi.
+    private function negativeBalanceWarning(Request $request, array $new, ?Transaction $old = null): ?RedirectResponse
+    {
+        $negative = NegativeBalance::causedBy($request->user(), $new, $old);
+
+        if (! $negative || $request->input('confirm_negative') === $negative['key']) {
+            return null;
+        }
+
+        return redirect()->back()
+            ->withInput(['confirm_negative' => $negative['key']] + $request->input())
+            ->withErrors(['confirm_negative' => __('Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?', [
+                'wallet' => $negative['wallet']->name,
+                'amount' => PeriodReport::rupiah(abs($negative['balance'])),
+            ])]);
     }
 
     private function rules(): array

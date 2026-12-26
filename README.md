@@ -31,7 +31,8 @@ Halaman pertama bisa agak lama terbuka kalau servernya sedang tidur.
 
 **Mencatat uang**
 - 📝 Catat pemasukan, pengeluaran, dan transfer antar dompet
-- 💳 Pisahkan uang di beberapa dompet, misalnya Tunai, BCA, dan GoPay
+- 💳 Pisahkan uang di beberapa dompet, misalnya Tunai, BCA, dan GoPay, lengkap dengan saldo awalnya
+- ⚠️ Peringatan sebelum menyimpan transaksi yang bikin saldo dompet minus
 - 🏷️ Buat kategori sendiri lengkap dengan warnanya
 - 🔎 Cari dan saring transaksi, lalu impor atau ekspor lewat CSV
 

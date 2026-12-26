@@ -45,11 +45,13 @@ return [
         'email' => 'email',
         'limit' => 'limit',
         'name' => 'nama',
+        'opening_balance' => 'saldo awal',
         'password' => 'kata sandi',
         'target_wallet_id' => 'dompet tujuan',
         'title' => 'judul',
         'type' => 'tipe',
         'wallet_id' => 'dompet',
         'wallet_name' => 'nama dompet',
+        'wallet_opening_balance' => 'saldo awal',
     ],
 ];
