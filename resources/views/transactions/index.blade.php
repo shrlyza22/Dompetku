@@ -14,7 +14,7 @@
     </x-slot>
 
     <div class="pt-6 pb-24">
-        <div class="mx-auto max-w-screen-lg px-4 sm:px-6 lg:px-10">
+        <div class="page">
 
             @php
                 $isFiltered = request()->anyFilled(['search', 'type', 'wallet_id', 'category_id', 'start_date', 'end_date']);
@@ -22,21 +22,23 @@
                 $label = 'block text-sm font-semibold text-stone-700 dark:text-stone-300';
             @endphp
 
-            <!-- Cari dan saring -->
-            <form method="GET" action="{{ route('transactions.index') }}"
+            <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-10 xl:items-start">
+
+            <!-- Cari dan saring. Di layar lebar jadi panel di samping daftar yang selalu terbuka. -->
+            <form method="GET" action="{{ route('transactions.index') }}" class="xl:order-last xl:sticky xl:top-24 xl:mt-7 xl:panel xl:p-5"
                   x-data="{ open: {{ request()->anyFilled(['type', 'wallet_id', 'category_id', 'start_date', 'end_date']) ? 'true' : 'false' }} }">
                 <div class="flex flex-wrap gap-2.5">
                     <input type="search" name="search" id="search" value="{{ request('search') }}" placeholder="{{ __('Cari Transaksi') }}" aria-label="{{ __('Cari Transaksi') }}"
                            class="min-w-0 flex-1 basis-32 rounded-full border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 dark:text-stone-200 focus:border-clay-500 focus:ring-clay-500 text-sm px-4">
                     <button type="submit" class="btn-quiet">{{ __('Cari') }}</button>
-                    <button type="button" class="btn-quiet" @click="open = ! open" :aria-expanded="open" aria-controls="filters">{{ __('Saring') }}</button>
+                    <button type="button" class="btn-quiet xl:hidden" @click="open = ! open" :aria-expanded="open" aria-controls="filters">{{ __('Saring') }}</button>
                     @if ($isFiltered)
                         <a href="{{ route('transactions.index') }}" class="self-center px-2 text-sm font-semibold text-clay-600 dark:text-clay-300 hover:underline">{{ __('Reset') }}</a>
                     @endif
                 </div>
 
-                <div id="filters" x-show="open" x-cloak class="mt-4 grid grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div class="col-span-2 sm:col-span-1">
+                <div id="filters" x-show="open" class="mt-4 grid grid-cols-2 lg:grid-cols-5 xl:!grid xl:grid-cols-2 gap-3" @unless (request()->anyFilled(['type', 'wallet_id', 'category_id', 'start_date', 'end_date'])) style="display: none" @endunless>
+                    <div class="col-span-2 sm:col-span-1 xl:col-span-2">
                         <label for="type" class="{{ $label }}">{{ __('Tipe') }}</label>
                         <select name="type" id="type" class="{{ $field }}">
                             <option value="">{{ __('Semua Tipe') }}</option>
@@ -45,7 +47,7 @@
                             <option value="transfer" @selected(request('type') === 'transfer')>{{ __('Transfer') }}</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="xl:col-span-2">
                         <label for="wallet_id" class="{{ $label }}">{{ __('Dompet') }}</label>
                         <select name="wallet_id" id="wallet_id" class="{{ $field }}">
                             <option value="">{{ __('Semua Dompet') }}</option>
@@ -55,7 +57,7 @@
                             <option value="{{ \App\Models\Transaction::NO_WALLET }}" @selected(request('wallet_id') === \App\Models\Transaction::NO_WALLET)>{{ __('Tanpa Dompet') }}</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="xl:col-span-2">
                         <label for="category_id" class="{{ $label }}">{{ __('Kategori') }}</label>
                         <select name="category_id" id="category_id" class="{{ $field }}">
                             <option value="">{{ __('Semua Kategori') }}</option>
@@ -75,6 +77,7 @@
                 </div>
             </form>
 
+            <div class="min-w-0">
             @if ($transactions->isEmpty())
                 <x-maskot :mood="$isFiltered ? 'cemas' : 'tidur'" class="w-40 h-auto mx-auto mt-14" />
                 <p class="pt-4 pb-16 text-center text-stone-600 dark:text-stone-400">
@@ -134,6 +137,8 @@
                     <div class="mt-8">{{ $transactions->links() }}</div>
                 @endif
             @endif
+            </div>
+            </div>
         </div>
     </div>
 

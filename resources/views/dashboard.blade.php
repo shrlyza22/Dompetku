@@ -28,7 +28,7 @@
     <x-slot name="footer">1</x-slot>
 
     <div class="pt-6 md:pt-10 pb-24">
-        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="page">
 
             <!-- Saldo -->
             <section class="grid grid-cols-1 lg:grid-cols-5 gap-x-10 gap-y-8 lg:items-end">

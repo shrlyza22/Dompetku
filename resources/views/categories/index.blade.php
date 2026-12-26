@@ -10,7 +10,7 @@
     @endphp
 
     <div class="py-8">
-        <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="page grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
             <!-- Form tambah -->
             <div class="panel p-6">
