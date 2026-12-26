@@ -21,6 +21,26 @@ test('wallet balances still add up to the dashboard after deleting a wallet', fu
         ->and((float) $this->get('/dashboard')->viewData('netBalance'))->toBe(950.0);
 })->with(['from', 'to']);
 
+test('deleting a used wallet keeps the total, including its opening balance', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $wallet = $user->wallets()->create(['name' => 'BCA', 'opening_balance' => 1000]);
+    $user->transactions()->create(['type' => 'expense', 'title' => 'Kopi', 'amount' => 600, 'date' => '2026-12-01', 'wallet_id' => $wallet->id]);
+
+    $this->delete("/wallets/$wallet->id");
+
+    expect((float) $this->get('/wallets')->viewData('unassigned')['balance'])->toBe(400.0)
+        ->and($user->fresh()->totalBalance())->toBe(400.0);
+});
+
+test('deleting a wallet that was never used removes its opening balance', function () {
+    $user = User::factory()->create();
+    $wallet = $user->wallets()->create(['name' => 'Salah', 'opening_balance' => 1000]);
+
+    $this->actingAs($user)->delete("/wallets/$wallet->id");
+    expect($user->fresh()->totalBalance())->toBe(0.0);
+});
+
 test('wallets can be renamed only by their owner', function () {
     $user = \App\Models\User::factory()->create();
     $wallet = $user->wallets()->create(['name' => 'BCA']);

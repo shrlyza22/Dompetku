@@ -67,6 +67,12 @@ class Transaction extends Model
         ];
     }
 
+    // Saldo hanya menghitung transaksi yang tanggalnya sudah tiba
+    public function scopeUntilToday($query)
+    {
+        return $query->whereDate('date', '<=', today()->toDateString());
+    }
+
     /**
      * Local scope untuk menyatukan logika filter pencarian & kategori/dompet/tanggal
      */
@@ -82,7 +88,8 @@ class Transaction extends Model
         ->when($filters['wallet_id'] ?? null, function ($q, $walletId) {
             $q->where(function ($sq) use ($walletId) {
                 $sq->where('wallet_id', $walletId)
-                   ->orWhere('target_wallet_id', $walletId);
+                   // Hanya transfer yang punya dompet tujuan. Pengeluaran lama bisa terlanjur menyimpannya.
+                   ->orWhere(fn ($transfer) => $transfer->where('type', 'transfer')->where('target_wallet_id', $walletId));
             });
         })
         ->when($filters['category_id'] ?? null, fn($q, $categoryId) => $q->where('category_id', $categoryId))

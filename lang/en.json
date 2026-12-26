@@ -327,9 +327,15 @@
     "Dompet berhasil diubah!": "Wallet updated!",
     "Saldo Awal (Rp)": "Opening Balance (Rp)",
     "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.": "Money already in this wallet. It is not counted as income.",
-    "Saldo awalnya ikut terhapus dari total saldo.": "Its opening balance will also be removed from your total balance.",
     "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?": "Not enough balance in :wallet. It will go to minus :amount. Save anyway?",
     "Saldo :wallet sekarang minus :amount.": ":wallet balance is now minus :amount.",
-    "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.": "If the money is really there, set the opening balance on the Wallets page.",
-    "Tetap Simpan": "Save Anyway"
+    "Tetap Simpan": "Save Anyway",
+    "Kalau uangnya sebenarnya ada, betulkan saldonya di halaman Dompet.": "If the money is really there, correct the balance on the Wallets page.",
+    "Saldo :wallet nanti jadi minus :amount.": ":wallet balance will become minus :amount.",
+    "Belum dihitung ke saldo": "Not in your balance yet",
+    "Saldo Sekarang (Rp)": "Current Balance (Rp)",
+    "Isi uang yang benar-benar ada sekarang. Selisihnya tidak dihitung sebagai pemasukan atau pengeluaran.": "Enter the money that is really there now. The difference is not counted as income or an expense.",
+    "Saldonya, :amount, tetap dihitung di Tanpa Dompet. Kalau uangnya sudah tidak ada, ubah dulu saldonya jadi 0.": "Its balance, :amount, will still be counted under No Wallet. If the money is gone, set the balance to 0 first.",
+    "Saldonya, :amount, ikut hilang dari total uangmu.": "Its balance, :amount, will also be removed from your total.",
+    "Jumlahnya terlalu besar.": "The amount is too large."
 }

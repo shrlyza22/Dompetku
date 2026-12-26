@@ -5,16 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Wallet;
 use App\Services\TransactionCsvImporter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class WalletController extends Controller
 {
-    private const OPENING_BALANCE_RULE = 'nullable|numeric|min:0|max:'.TransactionCsvImporter::MAX_AMOUNT;
-
     // Tampilkan daftar dompet
     public function index()
     {
         $wallets = auth()->user()->wallets()
-            ->withCount('transactions')
+            ->withCount(['transactions', 'transferInTransactions'])
             ->withTotals()
             ->get();
 
@@ -25,11 +25,11 @@ class WalletController extends Controller
                 $query->whereNull('wallet_id')
                     ->orWhere(fn ($q) => $q->where('type', 'transfer')->whereNull('target_wallet_id'));
             })
-            ->get(['type', 'amount', 'wallet_id', 'target_wallet_id']);
+            ->get(['type', 'amount', 'date', 'wallet_id', 'target_wallet_id']);
 
         $unassigned = [
             'count'   => $loose->count(),
-            'balance' => $loose->sum(function ($trx) {
+            'balance' => auth()->user()->unassigned_balance + $loose->reject(fn ($trx) => $trx->date->isFuture())->sum(function ($trx) {
                 if ($trx->type === 'transfer') {
                     return ($trx->target_wallet_id ? 0 : $trx->amount) - ($trx->wallet_id ? 0 : $trx->amount);
                 }
@@ -46,7 +46,7 @@ class WalletController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'opening_balance' => self::OPENING_BALANCE_RULE,
+            'opening_balance' => 'nullable|numeric|min:0|max:'.TransactionCsvImporter::MAX_AMOUNT,
         ]);
         $validated['opening_balance'] ??= 0;
 
@@ -56,21 +56,32 @@ class WalletController extends Controller
             ->with('success', __('Dompet berhasil dibuat!'));
     }
 
-    // Ganti nama dan saldo awal dompet
+    // Ganti nama dan saldo dompet
     public function update(Request $request, Wallet $wallet)
     {
-        $wallet = auth()->user()->wallets()->findOrFail($wallet->id);
+        $wallet = auth()->user()->wallets()->withTotals()->findOrFail($wallet->id);
+
+        // Yang diisi user adalah saldo sekarang. Kalau angkanya tidak diganti, saldonya dibiarkan,
+        // supaya transaksi yang baru masuk (misalnya dari Telegram) tidak tertimpa dan dompet yang minus tetap bisa diganti namanya.
+        $isChanged = $request->filled('wallet_balance')
+            && $request->input('wallet_balance') !== $request->input('wallet_balance_before');
 
         $validated = $request->validate([
             'wallet_name' => 'required|string|max:255',
-            'wallet_opening_balance' => self::OPENING_BALANCE_RULE,
+            'wallet_balance' => $isChanged ? 'numeric|min:0|max:'.TransactionCsvImporter::MAX_AMOUNT : 'nullable',
         ]);
-        $wallet->update([
-            'name' => $validated['wallet_name'],
-            'opening_balance' => $request->has('wallet_opening_balance')
-                ? $validated['wallet_opening_balance'] ?? 0
-                : $wallet->opening_balance,
-        ]);
+
+        $changes = ['name' => $validated['wallet_name']];
+        if ($isChanged) {
+            // Selisihnya masuk ke saldo awal, jadi tidak tercatat sebagai pemasukan atau pengeluaran
+            $opening = round($wallet->opening_balance + $validated['wallet_balance'] - $wallet->balance(), 2);
+
+            if (abs($opening) > (float) TransactionCsvImporter::MAX_AMOUNT) {
+                throw ValidationException::withMessages(['wallet_balance' => __('Jumlahnya terlalu besar.')]);
+            }
+            $changes['opening_balance'] = $opening;
+        }
+        $wallet->update($changes);
 
         return redirect()->route('wallets.index')
             ->with('success', __('Dompet berhasil diubah!'));
@@ -81,8 +92,15 @@ class WalletController extends Controller
     {
         // Pastikan dompet ini milik user yang sedang aktif
         $wallet = auth()->user()->wallets()->findOrFail($wallet->id);
-        
-        $wallet->delete();
+
+        DB::transaction(function () use ($wallet) {
+            // Transaksinya tetap dihitung di "Tanpa Dompet", jadi saldo awalnya harus ikut ke sana.
+            // Dompet yang belum pernah dipakai dihapus beserta saldonya.
+            if ($wallet->transactions()->exists() || $wallet->transferInTransactions()->exists()) {
+                auth()->user()->increment('unassigned_balance', $wallet->opening_balance);
+            }
+            $wallet->delete();
+        });
 
         return redirect()->route('wallets.index')
             ->with('success', __('Dompet berhasil dihapus!'));

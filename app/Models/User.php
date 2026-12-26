@@ -92,6 +92,14 @@ class User extends Authenticatable
         ])->save();
     }
 
+    // Semua uang user hari ini. Transfer tidak dihitung karena hanya memindahkan uang.
+    public function totalBalance(): float
+    {
+        $sum = fn (string $type) => $this->transactions()->untilToday()->where('type', $type)->sum('amount');
+
+        return round($this->wallets()->sum('opening_balance') + $this->unassigned_balance + $sum('income') - $sum('expense'), 2);
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);

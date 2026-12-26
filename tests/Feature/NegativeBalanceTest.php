@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\NegativeBalance;
 use Illuminate\Http\UploadedFile;
 
 beforeEach(function () {
@@ -23,18 +24,58 @@ test('opening balance counts toward the total but not as income', function () {
         ->and((float) $dashboard->viewData('totalIncome'))->toBe(0.0);
 });
 
-test('opening balance can be changed later', function () {
-    $wallet = ($this->wallet)('BCA', 1000);
+test('the current balance of a wallet can be corrected without changing income or expenses', function () {
+    $wallet = ($this->wallet)('BCA');
+    $this->user->transactions()->create(($this->trx)(['wallet_id' => $wallet->id, 'amount' => 60]));
+    $edit = fn (array $data) => $this->from('/wallets')->put("/wallets/$wallet->id", ['editing_id' => $wallet->id, 'wallet_name' => 'Mandiri'] + $data);
 
-    $this->put("/wallets/$wallet->id", ['wallet_name' => 'Mandiri'])->assertSessionHasNoErrors();
-    expect(($this->balance)($wallet))->toBe(1000.0);
+    // Dompet yang minus tetap bisa diganti namanya
+    $edit(['wallet_balance' => '-60', 'wallet_balance_before' => '-60'])->assertSessionHasNoErrors();
+    expect(($this->balance)($wallet))->toBe(-60.0);
 
-    $this->put("/wallets/$wallet->id", ['wallet_name' => 'Mandiri', 'wallet_opening_balance' => '2500'])->assertSessionHasNoErrors();
-    expect(($this->balance)($wallet))->toBe(2500.0);
+    $edit(['wallet_balance' => '100', 'wallet_balance_before' => '-60'])->assertSessionHasNoErrors();
+    expect(($this->balance)($wallet))->toBe(100.0)->and($this->user->totalBalance())->toBe(100.0);
 
-    $this->followingRedirects()->from('/wallets')
-        ->put("/wallets/$wallet->id", ['editing_id' => $wallet->id, 'wallet_name' => 'Mandiri', 'wallet_opening_balance' => '-5'])
-        ->assertSee('{ editing: true }', false);
+    $edit(['wallet_balance' => '0', 'wallet_balance_before' => '100'])->assertSessionHasNoErrors();
+    expect(($this->balance)($wallet))->toBe(0.0)->and($this->user->transactions()->count())->toBe(1);
+
+    $edit(['wallet_balance' => '-5', 'wallet_balance_before' => '0'])->assertSessionHasErrors('wallet_balance');
+    $this->get('/wallets')->assertSee('{ editing: true }', false);
+});
+
+test('renaming a wallet does not undo a transaction that came in meanwhile', function () {
+    $wallet = ($this->wallet)('BCA', 100);
+    $this->user->transactions()->create(($this->trx)(['wallet_id' => $wallet->id, 'amount' => 30]));
+
+    $this->put("/wallets/$wallet->id", ['wallet_name' => 'Mandiri', 'wallet_balance' => '100', 'wallet_balance_before' => '100']);
+    expect(($this->balance)($wallet))->toBe(70.0);
+});
+
+test('deleting an income warns when the wallet would become negative', function () {
+    $wallet = ($this->wallet)('BCA');
+    $income = $this->user->transactions()->create(($this->trx)(['wallet_id' => $wallet->id, 'type' => 'income', 'amount' => 1000]));
+    $expense = $this->user->transactions()->create(($this->trx)(['wallet_id' => $wallet->id, 'amount' => 800]));
+    $wallets = $this->user->wallets()->withTotals()->get();
+
+    expect(NegativeBalance::causedByDeleting($income, $wallets)['balance'])->toBe(-800.0)
+        ->and(NegativeBalance::causedByDeleting($expense, $wallets))->toBeNull();
+    $this->get('/transactions')->assertOk()->assertSee('minus Rp 800');
+});
+
+test('future transactions count only once their date arrives', function () {
+    $wallet = ($this->wallet)('BCA', 100);
+    $tomorrow = ($this->trx)(['wallet_id' => $wallet->id, 'amount' => 500, 'date' => today()->addDay()->toDateString()]);
+
+    $this->post('/transactions', $tomorrow)->assertSessionHasNoErrors();
+    $this->post('/transactions', ['wallet_id' => null, 'type' => 'income', 'amount' => 900] + $tomorrow)->assertSessionHasNoErrors();
+    expect(($this->balance)($wallet))->toBe(100.0)->and($this->user->totalBalance())->toBe(100.0);
+    $this->get('/transactions')->assertSee(__('Belum dihitung ke saldo'));
+    expect((float) $this->get('/wallets')->viewData('unassigned')['balance'])->toBe(0.0);
+
+    $this->travel(1)->days();
+    expect(($this->balance)($wallet))->toBe(-400.0)->and($this->user->totalBalance())->toBe(500.0);
+    expect((float) $this->get('/wallets')->viewData('unassigned')['balance'])->toBe(900.0);
+    $this->get('/transactions')->assertDontSee(__('Belum dihitung ke saldo'));
 });
 
 test('an expense that makes a wallet negative is saved only after confirming', function () {

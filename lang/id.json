@@ -327,9 +327,15 @@
     "Dompet berhasil diubah!": "Dompet berhasil diubah!",
     "Saldo Awal (Rp)": "Saldo Awal (Rp)",
     "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.": "Uang yang sudah ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.",
-    "Saldo awalnya ikut terhapus dari total saldo.": "Saldo awalnya ikut terhapus dari total saldo.",
     "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?": "Saldo :wallet nggak cukup, nanti jadi minus :amount. Tetap simpan?",
     "Saldo :wallet sekarang minus :amount.": "Saldo :wallet sekarang minus :amount.",
-    "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.": "Kalau uangnya sebenarnya ada, isi saldo awalnya di halaman Dompet.",
-    "Tetap Simpan": "Tetap Simpan"
+    "Tetap Simpan": "Tetap Simpan",
+    "Kalau uangnya sebenarnya ada, betulkan saldonya di halaman Dompet.": "Kalau uangnya sebenarnya ada, betulkan saldonya di halaman Dompet.",
+    "Saldo :wallet nanti jadi minus :amount.": "Saldo :wallet nanti jadi minus :amount.",
+    "Belum dihitung ke saldo": "Belum dihitung ke saldo",
+    "Saldo Sekarang (Rp)": "Saldo Sekarang (Rp)",
+    "Isi uang yang benar-benar ada sekarang. Selisihnya tidak dihitung sebagai pemasukan atau pengeluaran.": "Isi uang yang benar-benar ada sekarang. Selisihnya tidak dihitung sebagai pemasukan atau pengeluaran.",
+    "Saldonya, :amount, tetap dihitung di Tanpa Dompet. Kalau uangnya sudah tidak ada, ubah dulu saldonya jadi 0.": "Saldonya, :amount, tetap dihitung di Tanpa Dompet. Kalau uangnya sudah tidak ada, ubah dulu saldonya jadi 0.",
+    "Saldonya, :amount, ikut hilang dari total uangmu.": "Saldonya, :amount, ikut hilang dari total uangmu.",
+    "Jumlahnya terlalu besar.": "Jumlahnya terlalu besar."
 }

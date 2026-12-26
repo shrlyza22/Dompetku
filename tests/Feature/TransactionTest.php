@@ -98,3 +98,21 @@ test('transactions can be exported as pdf', function () {
 
     expect($this->get('/transactions/export/pdf')->assertOk()->getContent())->toStartWith('%PDF');
 });
+
+test('filtering by wallet shows only its own transactions', function () {
+    $user = \App\Models\User::factory()->create();
+    [$bca, $gopay] = [$user->wallets()->create(['name' => 'BCA', 'opening_balance' => 9000]), $user->wallets()->create(['name' => 'GoPay', 'opening_balance' => 9000])];
+    // Browser tetap mengirim dompet tujuan walaupun kolomnya disembunyikan
+    $data = ['type' => 'expense', 'title' => 'Kopi', 'amount' => 10, 'date' => '2026-12-01', 'wallet_id' => $gopay->id, 'target_wallet_id' => $bca->id];
+    $total = fn ($wallet) => $this->get("/transactions?wallet_id=$wallet->id")->viewData('transactions')->total();
+
+    $this->actingAs($user)->post('/transactions', $data)->assertSessionHasNoErrors();
+    expect($user->transactions()->first()->target_wallet_id)->toBeNull();
+
+    // Data lama yang terlanjur menyimpan dompet tujuan
+    $user->transactions()->create($data);
+    expect($total($bca))->toBe(0)->and($total($gopay))->toBe(2);
+
+    $this->post('/transactions', ['type' => 'transfer'] + $data)->assertSessionHasNoErrors();
+    expect($total($bca))->toBe(1)->and($total($gopay))->toBe(3);
+});

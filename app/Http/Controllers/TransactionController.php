@@ -42,7 +42,7 @@ class TransactionController extends Controller
         }
         $rupiah = PeriodReport::rupiah(...);
 
-        $wallets = auth()->user()->wallets;
+        $wallets = auth()->user()->wallets()->withTotals()->get();
         $categories = auth()->user()->categories;
 
         // Buka modal edit otomatis jika datang dari /transactions/{id}/edit
@@ -83,6 +83,9 @@ class TransactionController extends Controller
             }
             // Kategori dikosongkan untuk transfer agar tidak mengacaukan budget kategori pengeluaran
             $validated['category_id'] = null;
+        } else {
+            // Form tetap mengirim dompet tujuan walaupun kolomnya disembunyikan
+            $validated['target_wallet_id'] = null;
         }
 
         if ($warning = $this->negativeBalanceWarning($request, $validated)) {
@@ -126,6 +129,9 @@ class TransactionController extends Controller
                     ->withErrors(['target_wallet_id' => __('Dompet tujuan tidak boleh sama dengan dompet asal.')]);
             }
             $validated['category_id'] = null;
+        } else {
+            // Form tetap mengirim dompet tujuan walaupun kolomnya disembunyikan
+            $validated['target_wallet_id'] = null;
         }
 
         if ($warning = $this->negativeBalanceWarning($request, $validated, $transaction)) {
