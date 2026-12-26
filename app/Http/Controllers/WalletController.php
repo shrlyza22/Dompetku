@@ -21,10 +21,7 @@ class WalletController extends Controller
         // Uang yang tidak terikat dompet mana pun (misalnya karena dompetnya dihapus),
         // supaya total saldo di halaman ini tetap sama dengan dashboard
         $loose = auth()->user()->transactions()
-            ->where(function ($query) {
-                $query->whereNull('wallet_id')
-                    ->orWhere(fn ($q) => $q->where('type', 'transfer')->whereNull('target_wallet_id'));
-            })
+            ->withoutWallet()
             ->get(['type', 'amount', 'date', 'wallet_id', 'target_wallet_id']);
 
         $unassigned = [
@@ -38,7 +35,23 @@ class WalletController extends Controller
             }),
         ];
 
-        return view('wallets.index', compact('wallets', 'unassigned'));
+        // Perubahan saldo dompet lain kalau satu dompet dihapus beserta transfernya: [dompet yang dihapus][dompet lain]
+        $transferEffects = [];
+        $transfers = auth()->user()->transactions()
+            ->where('type', 'transfer')
+            ->whereNotNull('wallet_id')
+            ->whereNotNull('target_wallet_id')
+            ->untilToday()
+            ->selectRaw('wallet_id, target_wallet_id, sum(amount) as total')
+            ->groupBy('wallet_id', 'target_wallet_id')
+            ->get();
+        foreach ($transfers as $transfer) {
+            [$from, $to, $total] = [$transfer->wallet_id, $transfer->target_wallet_id, (float) $transfer->total];
+            $transferEffects[$from][$to] = ($transferEffects[$from][$to] ?? 0) - $total;
+            $transferEffects[$to][$from] = ($transferEffects[$to][$from] ?? 0) + $total;
+        }
+
+        return view('wallets.index', compact('wallets', 'unassigned', 'transferEffects'));
     }
 
     // Simpan dompet baru
@@ -87,13 +100,20 @@ class WalletController extends Controller
             ->with('success', __('Dompet berhasil diubah!'));
     }
 
-    // Hapus dompet
-    public function destroy(Wallet $wallet)
+    // Hapus dompet saja, atau beserta semua transaksinya
+    public function destroy(Request $request, Wallet $wallet)
     {
         // Pastikan dompet ini milik user yang sedang aktif
         $wallet = auth()->user()->wallets()->findOrFail($wallet->id);
 
-        DB::transaction(function () use ($wallet) {
+        $withTransactions = $request->input('transactions') === 'delete';
+
+        DB::transaction(function () use ($wallet, $withTransactions) {
+            if ($withTransactions) {
+                $wallet->transactions()->delete();
+                $wallet->transferInTransactions()->delete();
+            }
+
             // Transaksinya tetap dihitung di "Tanpa Dompet", jadi saldo awalnya harus ikut ke sana.
             // Dompet yang belum pernah dipakai dihapus beserta saldonya.
             if ($wallet->transactions()->exists() || $wallet->transferInTransactions()->exists()) {
@@ -103,6 +123,6 @@ class WalletController extends Controller
         });
 
         return redirect()->route('wallets.index')
-            ->with('success', __('Dompet berhasil dihapus!'));
+            ->with('success', $withTransactions ? __('Dompet dan transaksinya berhasil dihapus!') : __('Dompet berhasil dihapus!'));
     }
 }

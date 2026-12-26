@@ -96,11 +96,31 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-clay-100 dark:divide-stone-800/60">
+                                        @php $rupiah = \App\Services\PeriodReport::rupiah(...); @endphp
                                         @foreach ($wallets as $wallet)
                                             @php
                                                 $balance = $wallet->balance();
                                                 $balanceInput = str_replace('.00', '', number_format($balance, 2, '.', ''));
-                                                $isUsed = $wallet->transactions_count + $wallet->transfer_in_transactions_count > 0;
+                                                $transactionCount = $wallet->transactions_count + $wallet->transfer_in_transactions_count;
+                                                $changes = collect($transferEffects[$wallet->id] ?? [])
+                                                    ->map(fn ($change, $id) => ($other = $wallets->find($id)) && $change != 0
+                                                        ? $other->name.' '.$rupiah($other->balance()).' → '.$rupiah($other->balance() + $change) : null)
+                                                    ->filter()->implode(', ');
+
+                                                $deleteMessage = $transactionCount ? __('Hapus dompet :wallet?', ['wallet' => $wallet->name]) : __('Hapus dompet ini?')
+                                                    .($balance == 0 ? '' : ' '.__('Saldonya, :amount, ikut hilang dari total uangmu.', ['amount' => $rupiah($balance)]));
+                                                $deleteChoices = $transactionCount ? ['name' => 'transactions', 'options' => [
+                                                    [
+                                                        'value' => 'keep',
+                                                        'label' => __('Dompetnya saja'),
+                                                        'note' => __('Transaksinya pindah ke Tanpa Dompet.').($balance == 0 ? '' : ' '.__('Saldonya, :amount, tetap dihitung di sana.', ['amount' => $rupiah($balance)])),
+                                                    ],
+                                                    [
+                                                        'value' => 'delete',
+                                                        'label' => __('Dompet dan :count transaksinya', ['count' => $transactionCount]),
+                                                        'note' => __('Transaksinya juga hilang dari laporan.').($changes === '' ? '' : ' '.__('Transfernya ikut terhapus, jadi saldo dompet lain berubah: :changes.', ['changes' => $changes])),
+                                                    ],
+                                                ]] : null;
                                             @endphp
                                             @php $isFailedEdit = $errors->hasAny(['wallet_name', 'wallet_balance']) && old('editing_id') == $wallet->id; @endphp
                                             <tr x-data="{ editing: {{ $isFailedEdit ? 'true' : 'false' }} }" class="text-stone-700 dark:text-stone-300 hover:bg-clay-500/5 transition-colors">
@@ -133,7 +153,7 @@
                                                 <td class="px-2 sm:px-4 py-3.5 text-right whitespace-nowrap font-extrabold {{ $balance >= 0 ? 'text-stone-900 dark:text-white' : 'text-blush-600 dark:text-blush-400' }}">
                                                     Rp {{ number_format($balance, 0, ',', '.') }}
                                                 </td>
-                                                <td class="px-2 sm:px-4 py-3.5 text-center font-medium hidden sm:table-cell">{{ $wallet->transactions_count }}</td>
+                                                <td class="px-2 sm:px-4 py-3.5 text-center font-medium hidden sm:table-cell">{{ $transactionCount }}</td>
                                                 <td class="px-2 sm:px-4 py-3.5 text-center whitespace-nowrap">
                                                     <button type="button" @click="editing = true; setTimeout(() => { $refs.name.focus(); $refs.name.select(); }, 50)" title="{{ __('Ubah') }}" aria-label="{{ __('Ubah') }} {{ $wallet->name }}"
                                                             class="mr-3 align-middle text-clay-600 hover:text-clay-800 dark:text-clay-400 dark:hover:text-clay-300 transition-colors">
@@ -142,9 +162,7 @@
                                                         </svg>
                                                     </button>
                                                     <form action="{{ route('wallets.destroy', $wallet) }}" method="POST"
-                                                          onsubmit="event.preventDefault(); confirmAction(this, @js(__('Hapus dompet ini? Transaksi di dalamnya tidak akan dihapus, namun kolom dompetnya akan dikosongkan.') . ($balance == 0 ? '' : ' ' . ($isUsed
-                                                              ? __('Saldonya, :amount, tetap dihitung di Tanpa Dompet. Kalau uangnya sudah tidak ada, ubah dulu saldonya jadi 0.', ['amount' => \App\Services\PeriodReport::rupiah($balance)])
-                                                              : __('Saldonya, :amount, ikut hilang dari total uangmu.', ['amount' => \App\Services\PeriodReport::rupiah($balance)])))));"
+                                                          onsubmit="event.preventDefault(); confirmAction(this, @js($deleteMessage), @js($deleteChoices));"
                                                           class="inline">
                                                         @csrf
                                                         @method('DELETE')
@@ -161,7 +179,9 @@
                                         @endforeach
                                         @if ($unassigned['count'] > 0 || $unassigned['balance'] != 0)
                                             <tr class="text-stone-500 dark:text-stone-400">
-                                                <td class="px-2 sm:px-4 py-3.5 font-semibold italic">{{ __('Tanpa Dompet') }}</td>
+                                                <td class="px-2 sm:px-4 py-3.5 font-semibold italic">
+                                                    <a href="{{ route('transactions.index', ['wallet_id' => \App\Models\Transaction::NO_WALLET]) }}" class="underline decoration-dotted underline-offset-4 hover:text-clay-600 dark:hover:text-clay-300">{{ __('Tanpa Dompet') }}</a>
+                                                </td>
                                                 <td class="px-2 sm:px-4 py-3.5 text-right whitespace-nowrap font-extrabold {{ $unassigned['balance'] >= 0 ? 'text-stone-900 dark:text-white' : 'text-blush-600 dark:text-blush-400' }}">
                                                     Rp {{ number_format($unassigned['balance'], 0, ',', '.') }}
                                                 </td>

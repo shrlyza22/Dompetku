@@ -115,6 +115,7 @@
                 
                 <h3 class="text-md font-extrabold text-stone-800 dark:text-stone-200 mb-2">{{ __('Konfirmasi Tindakan') }}</h3>
                 <p id="confirm-modal-message" class="text-sm text-stone-500 dark:text-stone-400 mb-6"></p>
+                <div id="confirm-modal-choices" class="hidden space-y-2.5 mb-6 text-left"></div>
                 
                 <div class="flex justify-center gap-3">
                     <button type="button" onclick="closeConfirmModal()"
@@ -132,8 +133,31 @@
         <script>
             let currentConfirmForm = null;
 
-            function confirmAction(form, message) {
+            // choices (opsional): { name, options: [{ value, label, note }] }. Yang dipilih ikut dikirim bersama form.
+            function confirmAction(form, message, choices = null) {
                 currentConfirmForm = form;
+                const choicesEl = document.getElementById('confirm-modal-choices');
+                choicesEl.replaceChildren(...(choices?.options ?? []).map((option, index) => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-start gap-3 rounded-xl border border-stone-200 dark:border-stone-700 p-3 cursor-pointer';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = choices.name;
+                    radio.value = option.value;
+                    radio.checked = index === 0;
+                    radio.className = 'mt-0.5 text-clay-600 focus:ring-clay-500';
+                    const text = document.createElement('span');
+                    const title = document.createElement('span');
+                    title.className = 'block text-sm font-bold text-stone-800 dark:text-stone-200';
+                    title.textContent = option.label;
+                    const note = document.createElement('span');
+                    note.className = 'block mt-0.5 text-xs text-stone-600 dark:text-stone-400';
+                    note.textContent = option.note;
+                    text.append(title, note);
+                    label.append(radio, text);
+                    return label;
+                }));
+                choicesEl.classList.toggle('hidden', ! choices);
                 const modal = document.getElementById('confirm-modal');
                 const modalBox = document.getElementById('confirm-modal-box');
                 const msgEl = document.getElementById('confirm-modal-message');
@@ -166,6 +190,14 @@
                     // Temporarily disable onsubmit handler to prevent loop
                     const oldOnsubmit = currentConfirmForm.onsubmit;
                     currentConfirmForm.onsubmit = null;
+                    const choice = document.querySelector('#confirm-modal-choices input:checked');
+                    if (choice) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = choice.name;
+                        input.value = choice.value;
+                        currentConfirmForm.append(input);
+                    }
                     currentConfirmForm.submit();
                 }
                 closeConfirmModal();
